@@ -3,7 +3,7 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { ChevronLeft, ChevronRight, CloudOff, Grid3x3, Loader2, Star, Timer, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, CloudOff, Flag, Grid3x3, Loader2, Star, Timer, X } from 'lucide-react';
 import { finishSession, submitAnswer, toggleStar } from '@/actions/study';
 import {
   AlertDialog,
@@ -23,6 +23,7 @@ import { formatDuration, remainingSeconds } from '@/lib/study/grading';
 import { cn } from '@/lib/utils';
 import { OptionButton, type OptionState } from './option-button';
 import { QuestionNavigator, type NavItem } from './question-navigator';
+import { QuickFixDialog } from './quick-fix-dialog';
 
 const LABELS = 'ABCDEFGH';
 
@@ -65,6 +66,9 @@ export function StudyClient({ view }: { view: StudySessionView }) {
   const [navOpen, setNavOpen] = useState(false);
   const [confirmSubmit, setConfirmSubmit] = useState(false);
   const [finishing, setFinishing] = useState(false);
+  const [fixing, setFixing] = useState(false);
+  /** answer keys the owner corrected during this session (overrides what the server sent) */
+  const [fixedKeys, setFixedKeys] = useState<Record<string, string[]>>({});
   const queueRef = useRef<AnswerQueue | null>(null);
   const autoSubmitted = useRef(false);
 
@@ -111,6 +115,7 @@ export function StudyClient({ view }: { view: StudySessionView }) {
   }, [pending]);
 
   const q = questions[index];
+  const keysOf = (x: { id: string; correctKeys?: string[] }) => fixedKeys[x.id] ?? x.correctKeys;
   const chosen = q ? (answers[q.id] ?? null) : null;
   const answeredCount = useMemo(() => questions.filter((x) => (answers[x.id] ?? null) !== null).length, [questions, answers]);
   const unanswered = questions.length - answeredCount;
@@ -163,7 +168,7 @@ export function StudyClient({ view }: { view: StudySessionView }) {
       setAnswers((a) => ({ ...a, [q.id]: key }));
       queueRef.current?.enqueue(q.id, key);
       void queueRef.current?.flush();
-      vibrate(q.correctKeys?.includes(key) ? 25 : [40, 30, 40]);
+      vibrate(keysOf(q)?.includes(key) ? 25 : [40, 30, 40]);
     }
   }
 
@@ -239,7 +244,7 @@ export function StudyClient({ view }: { view: StudySessionView }) {
   const navItems: NavItem[] = questions.map((x) => {
     const c = answers[x.id] ?? null;
     let status: NavItem['status'] = 'unanswered';
-    if (c !== null) status = exam ? 'answered' : x.correctKeys?.includes(c) ? 'correct' : 'wrong';
+    if (c !== null) status = exam ? 'answered' : keysOf(x)?.includes(c) ? 'correct' : 'wrong';
     return { status, starred: !!starred[x.id] };
   });
 
@@ -250,8 +255,8 @@ export function StudyClient({ view }: { view: StudySessionView }) {
   const optionState = (key: string): OptionState => {
     if (exam) return chosen === key ? 'selected' : 'idle';
     if (chosen === null) return 'idle';
-    const isCorrect = q.correctKeys?.includes(key) ?? false;
-    const chosenCorrect = q.correctKeys?.includes(chosen) ?? false;
+    const isCorrect = keysOf(q)?.includes(key) ?? false;
+    const chosenCorrect = keysOf(q)?.includes(chosen) ?? false;
     if (chosen === key) return isCorrect ? 'correct' : 'wrong';
     if (isCorrect && !chosenCorrect) return 'missed';
     return 'dimmed';
@@ -316,6 +321,17 @@ export function StudyClient({ view }: { view: StudySessionView }) {
         >
           <Star className={cn('size-6', starred[q.id] ? 'fill-amber-400 text-amber-500' : 'text-slate-500')} aria-hidden />
         </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="size-11"
+          aria-label="Báo lỗi / sửa đáp án câu này"
+          title="Báo lỗi / sửa đáp án câu này"
+          onClick={() => setFixing(true)}
+          data-testid="report"
+        >
+          <Flag className="size-5 text-slate-500" aria-hidden />
+        </Button>
         <Button variant="outline" size="icon" className="size-11" aria-label="Danh sách câu hỏi" onClick={() => setNavOpen(true)} data-testid="open-navigator">
           <Grid3x3 aria-hidden />
         </Button>
@@ -346,7 +362,7 @@ export function StudyClient({ view }: { view: StudySessionView }) {
         </div>
         {!exam && chosen !== null ? (
           <p className="text-sm text-slate-500" data-testid="feedback">
-            {q.correctKeys?.includes(chosen) ? 'Chính xác! ' : 'Chưa đúng. '}
+            {keysOf(q)?.includes(chosen) ? 'Chính xác! ' : 'Chưa đúng. '}
             Câu gốc số {q.originalNumber ?? '?'} · {q.chapterTitle}
           </p>
         ) : null}
@@ -379,6 +395,17 @@ export function StudyClient({ view }: { view: StudySessionView }) {
           </Button>
         </div>
       </div>
+
+      {fixing ? (
+        <QuickFixDialog
+          questionId={q.id}
+          stem={q.stem}
+          options={q.options}
+          currentKeys={keysOf(q) ?? []}
+          onSaved={(keys) => setFixedKeys((f) => ({ ...f, [q.id]: keys }))}
+          onClose={() => setFixing(false)}
+        />
+      ) : null}
 
       <QuestionNavigator open={navOpen} onOpenChange={setNavOpen} items={navItems} current={index} onSelect={go} />
 

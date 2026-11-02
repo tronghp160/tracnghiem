@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { CircleHelp, LogOut, Settings, ShieldCheck, User } from 'lucide-react';
+import { CircleHelp, Flag, LogOut, Settings, ShieldCheck, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -55,6 +55,11 @@ export function UserMenu({
         <DropdownMenuItem asChild className="h-10">
           <Link href="/settings">
             <Settings aria-hidden /> Cài đặt
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild className="h-10">
+          <Link href="/reports">
+            <Flag aria-hidden /> Báo lỗi nhận được
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild className="h-10">

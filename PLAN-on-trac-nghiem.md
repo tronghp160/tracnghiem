@@ -936,9 +936,9 @@ Dùng thư viện `docx` để tạo các file vào `fixtures/generated/`, mỗi
 - **Hoàn thành khi:** làm trọn 1 phiên luyện tập và 1 phiên thi thử ở mobile & desktop; refresh giữa phiên không mất tiến độ; thứ tự phương án đã trộn giữ nguyên khi refresh; chấm điểm đúng (có test unit cho logic chấm với optionOrders).
 
 ### Phase 6 — Thống kê & báo lỗi
-- [ ] Tiến độ theo chương (đã làm/đúng) trên trang bộ đề và dashboard.
-- [ ] Báo lỗi: chủ đề → sửa nhanh tại chỗ; (đề public) → tạo report.
-- [ ] Trang `/settings`: đổi tên hiển thị, đổi mật khẩu.
+- [x] Tiến độ theo chương (đã làm/đúng) trên trang bộ đề và dashboard.
+- [x] Báo lỗi: chủ đề → sửa nhanh tại chỗ; (đề public) → tạo report.
+- [x] Trang `/settings`: đổi tên hiển thị, đổi mật khẩu.
 - **Hoàn thành khi:** số liệu tiến độ khớp với số phiên đã làm; sửa nhanh đáp án từ màn làm bài cập nhật đúng.
 
 ### Phase 7 — Admin
@@ -1092,3 +1092,9 @@ _(Claude Code ghi các quyết định/thay đổi so với plan vào đây)_
 - Phím tắt dùng `useEffectEvent` (React 19.2+). Lint của eslint-config-next (react-hooks compiler rules) không chấp nhận `useCallback` có dependency suy ra khác → dùng hàm thường.
 - Trang bộ đề: nút Luyện tập / Thi thử / Ôn câu sai (số câu, disabled nếu 0) / Câu ★, thẻ chương có tiến độ, banner "Tiếp tục phiên dở (7/20)", Sửa đề / Bảng đáp án / Đổi tên / Xoá. Bộ đề `draft` chỉ hiện nhắc "tiếp tục đối chiếu". "Thay bằng file mới" (8.4) sẽ làm ở Phase 8.
 - Kết quả có so sánh với lần làm trước cùng kiểu (`previousPercent`), thống kê theo chương, danh sách câu sai mở rộng được, "Làm lại các câu sai" (`fromSessionId`).
+
+### Phase 6
+- **Sửa nhanh đáp án (chủ đề)** từ màn làm bài (⚑) và màn kết quả ("Sửa đáp án đúng"): `quickFixAnswer` đặt `correctKeys`, đánh dấu thủ công và chạy `regradeQuestion` — **chấm lại** mọi câu trả lời của người dùng cho câu đó (phiên luyện tập + phiên thi đã nộp; phiên thi chưa nộp sẽ được chấm theo đáp án mới khi nộp), tính lại `correct_count` của các phiên bị ảnh hưởng và dựng lại `user_question_stats` (timesAnswered/timesCorrect/lastResult) từ `session_answers` → số liệu tiến độ luôn khớp với các phiên đã làm.
+- **Báo lỗi (đề public)**: `createReport` chỉ nhận cho bộ đề `visibility='public'` của người khác (hiện chưa có UI đặt public → phase 9); chủ đề gọi sẽ bị từ chối và được hướng dẫn sửa trực tiếp. Chủ đề xem/xử lý ở `/reports` (menu tài khoản → "Báo lỗi nhận được"); admin xử lý ở Phase 7.
+- Trang `/settings`: đổi tên hiển thị (`authClient.updateUser`) và đổi mật khẩu (`authClient.changePassword`, `revokeOtherSessions: true`), lỗi tiếng Việt.
+- Tiến độ theo chương hiển thị ở trang bộ đề (thẻ chương) và tiến độ tổng ở dashboard (thẻ bộ đề).

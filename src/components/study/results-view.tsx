@@ -4,13 +4,14 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { ArrowDown, ArrowUp, Check, Clock, Loader2, Minus, RotateCcw, Star, Trophy, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, Clock, Flag, Loader2, Minus, RotateCcw, Star, Trophy, X } from 'lucide-react';
 import { startSession, toggleStar } from '@/actions/study';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import type { ResultsView as Results } from '@/lib/services/study-service';
 import { formatDuration } from '@/lib/study/grading';
 import { cn } from '@/lib/utils';
+import { QuickFixDialog } from './quick-fix-dialog';
 
 const MODE_LABEL: Record<Results['session']['mode'], string> = {
   practice: 'Luyện tập',
@@ -39,6 +40,7 @@ export function ResultsView({ results }: { results: Results }) {
   );
   const [redoing, setRedoing] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
+  const [fixing, setFixing] = useState<string | null>(null);
 
   async function redoWrong() {
     setRedoing(true);
@@ -180,6 +182,15 @@ export function ResultsView({ results }: { results: Results }) {
                         <Star className={cn(starred[w.questionId] && 'fill-amber-400 text-amber-500')} aria-hidden />
                         {starred[w.questionId] ? 'Đã đánh dấu' : 'Đánh dấu sao'}
                       </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="ml-2 h-9"
+                        onClick={() => setFixing(w.questionId)}
+                        data-testid="fix-answer"
+                      >
+                        <Flag aria-hidden /> Sửa đáp án đúng
+                      </Button>
                     </div>
                   ) : null}
                 </li>
@@ -192,6 +203,21 @@ export function ResultsView({ results }: { results: Results }) {
           Tuyệt vời! Bạn không sai câu nào.
         </p>
       )}
+      {fixing ? (
+        (() => {
+          const w = wrong.find((x) => x.questionId === fixing)!;
+          return (
+            <QuickFixDialog
+              questionId={w.questionId}
+              stem={w.stem}
+              options={w.options}
+              currentKeys={w.correctKeys}
+              onSaved={() => router.refresh()}
+              onClose={() => setFixing(null)}
+            />
+          );
+        })()
+      ) : null}
     </div>
   );
 }
