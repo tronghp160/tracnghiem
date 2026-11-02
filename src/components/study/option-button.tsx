@@ -12,16 +12,16 @@ const STYLES: Record<OptionState, string> = {
   wrong: 'border-red-600 bg-red-50 text-red-900',
   // the right answer revealed after a wrong pick
   missed: 'border-green-600 bg-green-50 text-green-900',
-  dimmed: 'border-slate-200 bg-white text-slate-500',
+  dimmed: 'border-slate-200 bg-white text-slate-600',
 };
 
 const LETTER_STYLES: Record<OptionState, string> = {
   idle: 'border-slate-400 text-slate-700',
   selected: 'border-blue-600 bg-blue-600 text-white',
-  correct: 'border-green-600 bg-green-600 text-white',
+  correct: 'border-green-600 bg-green-700 text-white',
   wrong: 'border-red-600 bg-red-600 text-white',
-  missed: 'border-green-600 bg-green-600 text-white',
-  dimmed: 'border-slate-300 text-slate-400',
+  missed: 'border-green-600 bg-green-700 text-white',
+  dimmed: 'border-slate-300 text-slate-500',
 };
 
 /** Full-width answer button (≥ 52 px high). Correct / wrong is never shown by colour alone (✓ / ✗ icons). */

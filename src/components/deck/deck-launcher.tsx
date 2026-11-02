@@ -80,7 +80,7 @@ export function DeckLauncher({ deckId, overview }: { deckId: string; overview: D
                 <div className="flex items-start gap-2">
                   <div className="min-w-0 flex-1">
                     <h3 className="font-semibold leading-snug">{c.title}</h3>
-                    <p className="text-sm text-slate-500">{c.total} câu</p>
+                    <p className="text-sm text-slate-600">{c.total} câu</p>
                   </div>
                   <Button
                     size="sm"
@@ -93,7 +93,7 @@ export function DeckLauncher({ deckId, overview }: { deckId: string; overview: D
                   </Button>
                 </div>
                 <Progress value={pct} className="h-2" aria-label={`Đã làm ${pct}%`} />
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-600">
                   Đã làm {c.answered}/{c.total}
                   {c.answered > 0 ? (
                     <>

@@ -2,8 +2,9 @@ import { and, asc, count, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { ActionError } from '@/lib/action-error';
 import { db, type Tx } from '@/lib/db';
-import { chapters, decks, importLogs, questions } from '@/lib/db/schema';
+import { chapters, decks, importLogs, questions, studySessions, userQuestionStats } from '@/lib/db/schema';
 import { MANUAL_REASON, revalidate, type ParsedChapter, type ParsedQuestion } from '@/lib/parser';
+import { normalizeForCompare } from '@/lib/parser/normalize';
 import { getSetting } from '@/lib/settings';
 import {
   appendBatchSchema,
@@ -115,7 +116,7 @@ export async function createDraft(userId: string, raw: unknown) {
   ]);
 
   const [{ n: deckCount }] = await db.select({ n: count() }).from(decks).where(eq(decks.ownerId, userId));
-  if (Number(deckCount) >= maxDecks) {
+  if (Number(deckCount) >= maxDecks + (input.forReplace ? 1 : 0)) {
     throw new ActionError(`Bạn đã đạt giới hạn ${maxDecks} bộ đề. Hãy xoá bớt bộ đề cũ rồi thử lại.`);
   }
   if (input.totalQuestions > maxQuestions) {
@@ -293,3 +294,71 @@ export async function recomputeDeckIssues(deckId: string): Promise<void> {
 }
 
 export { MANUAL_REASON };
+
+// ---------------------------------------------------------------------------------------
+// replace content ("Thay bằng file mới")
+// ---------------------------------------------------------------------------------------
+
+/**
+ * Replaces the questions of `targetId` with those of the freshly imported draft deck `sourceId`.
+ * Study statistics (and ★) of questions whose text did not change are carried over; old sessions are removed.
+ * The target becomes a draft again so the new content gets reviewed.
+ */
+export async function replaceDeckContent(userId: string, targetId: string, sourceId: string) {
+  const target = await assertDeckOwner(userId, targetId);
+  const source = await assertDeckOwner(userId, sourceId);
+  if (target.id === source.id) throw new ActionError('Hai bộ đề trùng nhau.');
+  if (source.status !== 'draft') throw new ActionError('Bộ đề nguồn phải là bản nháp vừa nhập.');
+
+  const [oldQs, newQs] = await Promise.all([
+    db.select({ id: questions.id, stem: questions.stem }).from(questions).where(eq(questions.deckId, target.id)),
+    db.select({ id: questions.id, stem: questions.stem }).from(questions).where(eq(questions.deckId, source.id)),
+  ]);
+  const pool = new Map<string, string[]>();
+  for (const q of oldQs) {
+    const key = normalizeForCompare(q.stem);
+    if (key.length < 12) continue;
+    const list = pool.get(key);
+    if (list) list.push(q.id);
+    else pool.set(key, [q.id]);
+  }
+  const pairs: { oldId: string; newId: string }[] = [];
+  for (const q of newQs) {
+    const key = normalizeForCompare(q.stem);
+    const list = key.length >= 12 ? pool.get(key) : undefined;
+    const oldId = list?.shift();
+    if (oldId) pairs.push({ oldId, newId: q.id });
+  }
+
+  await db.transaction(async (tx) => {
+    // carry statistics over to the matching new questions
+    for (let i = 0; i < pairs.length; i += INSERT_CHUNK) {
+      const chunk = pairs.slice(i, i + INSERT_CHUNK);
+      const values = sql.join(chunk.map((p) => sql`(${p.oldId}::uuid, ${p.newId}::uuid)`), sql`, `);
+      await tx.execute(sql`
+        update ${userQuestionStats} as s
+        set question_id = v.new_id, deck_id = ${target.id}::uuid
+        from (values ${values}) as v(old_id, new_id)
+        where s.question_id = v.old_id and s.user_id = ${userId}
+      `);
+    }
+    await tx.delete(studySessions).where(eq(studySessions.deckId, target.id));
+    await tx.delete(chapters).where(eq(chapters.deckId, target.id)); // cascades the old questions
+    await tx.update(chapters).set({ deckId: target.id }).where(eq(chapters.deckId, source.id));
+    await tx.update(questions).set({ deckId: target.id }).where(eq(questions.deckId, source.id));
+    await tx.update(importLogs).set({ deckId: target.id }).where(eq(importLogs.deckId, source.id));
+    await tx
+      .update(decks)
+      .set({
+        status: 'draft',
+        parseSummary: source.parseSummary,
+        sourceFiles: source.sourceFiles,
+        questionCount: source.questionCount,
+        updatedAt: new Date(),
+      })
+      .where(eq(decks.id, target.id));
+    await tx.delete(decks).where(eq(decks.id, source.id));
+  });
+  await recomputeDeckIssues(target.id);
+  return { matched: pairs.length, total: newQs.length };
+}

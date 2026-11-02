@@ -7,9 +7,9 @@ export const dynamic = 'force-dynamic';
 function Stat({ label, value, hint, testId }: { label: string; value: string | number; hint?: string; testId: string }) {
   return (
     <div className="rounded-2xl border bg-white p-4" data-testid={testId}>
-      <p className="text-sm text-slate-500">{label}</p>
+      <p className="text-sm text-slate-600">{label}</p>
       <p className="text-3xl font-bold tabular-nums">{value}</p>
-      {hint ? <p className="text-xs text-slate-500">{hint}</p> : null}
+      {hint ? <p className="text-xs text-slate-600">{hint}</p> : null}
     </div>
   );
 }
@@ -50,7 +50,7 @@ export default async function AdminHomePage() {
             </div>
           ))}
         </div>
-        <div className="mt-1 flex gap-1 text-[10px] text-slate-500">
+        <div className="mt-1 flex gap-1 text-[10px] text-slate-600">
           {s.sessionsPerDay.map((d) => (
             <span key={d.date} className="flex-1 text-center">
               {d.date.slice(8)}

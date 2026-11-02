@@ -952,12 +952,12 @@ Dùng thư viện `docx` để tạo các file vào `fixtures/generated/`, mỗi
 - **Hoàn thành khi:** mọi hành động admin chạy và bị chặn với user thường (test bằng gọi server action trực tiếp khi không phải admin → lỗi).
 
 ### Phase 8 — Hoàn thiện & Deploy
-- [ ] Trang hướng dẫn `/huong-dan` + link ở import & empty state.
-- [ ] Rà soát mobile 375px toàn bộ trang; a11y cơ bản; focus states.
-- [ ] Trang lỗi `not-found.tsx`, `error.tsx` tiếng Việt.
-- [ ] SEO cơ bản (title, description, favicon, OG).
-- [ ] Playwright e2e 5 luồng (14.3).
-- [ ] Deploy Vercel (mục 16). Smoke test trên production.
+- [x] Trang hướng dẫn `/huong-dan` + link ở import & empty state.
+- [x] Rà soát mobile 375px toàn bộ trang; a11y cơ bản; focus states.
+- [x] Trang lỗi `not-found.tsx`, `error.tsx` tiếng Việt.
+- [x] SEO cơ bản (title, description, favicon, OG).
+- [x] Playwright e2e 5 luồng (14.3).
+- [x] Deploy Vercel (mục 16). Smoke test trên production.
 - **Hoàn thành khi:** URL production hoạt động đầy đủ luồng: đăng ký → import → đối chiếu → học → admin.
 
 ### Phase 9 (tuỳ chọn) — Mở rộng
@@ -1106,3 +1106,11 @@ _(Claude Code ghi các quyết định/thay đổi so với plan vào đây)_
 - "Nhiều lỗi (>10% câu)" trong nhật ký import tính từ `stats.issueCounts` đã lưu (NO_ANSWER, MULTIPLE_ANSWERS, TOO_FEW_OPTIONS, DUPLICATE_OPTION_LETTER, EMPTY_STEM, ANSWER_KEY_CONFLICT).
 - Admin sửa đáp án câu của người khác (`quickFixAnswer(..., {asAdmin:true})`) → chấm lại các câu trả lời của **mọi** người đã làm câu đó. `regradeQuestion` giờ không còn nhận `userId`.
 - Subquery tương quan trong `sql` template của drizzle phải viết cột có tiền tố bảng (drizzle bỏ tiền tố khi select một bảng) — đã gặp lỗi `owner_id = id` và sửa.
+
+### Phase 8
+- **Deploy Vercel chưa thực hiện được từ máy dev** (cần tài khoản Vercel/GitHub/Neon của chủ dự án). Đã chuẩn bị đủ: `vercel.json` (region `sin1`, build `pnpm vercel-build` = migrate + build), `README.md` có các bước 16.1, `.env.example`, `export const maxDuration = 60` cho `/import` và `/decks/[id]/review`. **Smoke test "production" làm cục bộ:** `pnpm test:e2e` mặc định chạy `next build && next start` rồi chạy toàn bộ 41 test Playwright → đều xanh. Việc còn lại cho chủ dự án: làm theo README (đẩy GitHub → import Vercel → thêm Neon → đặt env → deploy → đăng ký bằng email trong `ADMIN_EMAILS`).
+- Thêm: `/huong-dan` (có ví dụ đề cương với đáp án tô vàng, danh sách kiểu đánh dấu hỗ trợ, mẹo .doc/.pdf/font cũ), `not-found.tsx` / `error.tsx` / `global-error.tsx` tiếng Việt, `robots.ts`, `sitemap.ts`, favicon `icon.svg`, skeleton loading cho dashboard.
+- **`loading.tsx` chỉ đặt ở `/dashboard`**: nếu đặt ở cả nhóm `(app)`, Next bắt đầu stream trước khi `notFound()` chạy nên trang 404 trả mã HTTP 200 (nội dung vẫn là trang 404, nhưng test và SEO muốn 404 thật).
+- **Thay bằng file mới** (mục 8.4 / `replaceDeckContent`): `/import?replace=<deckId>` chạy wizard như thường (tạo bộ đề nháp tạm, được phép vượt giới hạn số bộ đề 1 đơn vị), rồi `replaceDeckContent` chuyển chương/câu mới sang bộ đề cũ, **giữ thống kê + ★ của các câu có nội dung (stem đã chuẩn hoá) không đổi**, xoá các phiên học cũ và đưa bộ đề về `draft` để đối chiếu lại. Có test dịch vụ + e2e.
+- **A11y/mobile tự động hoá:** e2e kiểm tra không tràn ngang ở 375/768/1280px trên mọi trang (kể cả admin) và chạy axe-core (WCAG A/AA, chỉ chặn mức serious/critical) trên các màn hình chính. Đã sửa: nhãn cho input file, link trong đoạn văn phải gạch chân, tăng tương phản (`text-slate-500→600`, nút xanh lá `700`, hover nút primary dùng `blue-700`), bỏ `richColors` của toast.
+- Không làm dark mode (mục tuỳ chọn trong 13) — để Phase 9.

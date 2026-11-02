@@ -21,7 +21,7 @@ const MODE_LABEL: Record<Results['session']['mode'], string> = {
 };
 
 function Compare({ now, before }: { now: number; before: number | null }) {
-  if (before === null) return <span className="text-slate-500">Đây là lần đầu bạn làm kiểu này.</span>;
+  if (before === null) return <span className="text-slate-600">Đây là lần đầu bạn làm kiểu này.</span>;
   const diff = now - before;
   const Icon = diff > 0 ? ArrowUp : diff < 0 ? ArrowDown : Minus;
   return (
@@ -67,10 +67,10 @@ export function ResultsView({ results }: { results: Results }) {
   return (
     <div className="mx-auto w-full max-w-[720px] space-y-5" data-testid="results">
       <section className="rounded-2xl border bg-white p-5 text-center shadow-sm">
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-slate-600">
           {MODE_LABEL[session.mode]} · {results.deckTitle}
         </p>
-        <Trophy className={cn('mx-auto mt-2 size-10', good ? 'text-amber-500' : 'text-slate-400')} aria-hidden />
+        <Trophy className={cn('mx-auto mt-2 size-10', good ? 'text-amber-500' : 'text-slate-500')} aria-hidden />
         <p className="mt-1 text-4xl font-bold" data-testid="score">
           {session.correct}/{session.total} đúng
         </p>
@@ -146,7 +146,7 @@ export function ResultsView({ results }: { results: Results }) {
                   </button>
                   {expanded ? (
                     <div className="space-y-2 border-t p-3">
-                      <p className="text-xs text-slate-500">{w.chapterTitle}</p>
+                      <p className="text-xs text-slate-600">{w.chapterTitle}</p>
                       <ul className="space-y-1.5">
                         {w.options.map((o, i) => {
                           const correct = w.correctKeys.includes(o.key);
@@ -171,7 +171,7 @@ export function ResultsView({ results }: { results: Results }) {
                           );
                         })}
                       </ul>
-                      {w.chosenKey === null ? <p className="text-sm text-slate-500">Bạn chưa trả lời câu này.</p> : null}
+                      {w.chosenKey === null ? <p className="text-sm text-slate-600">Bạn chưa trả lời câu này.</p> : null}
                       <Button
                         variant="outline"
                         size="sm"

@@ -8,6 +8,7 @@ import {
   createDraft,
   logImportFailure,
   parseDeckId,
+  replaceDeckContent,
 } from '@/lib/services/deck-service';
 import { db } from '@/lib/db';
 import { decks } from '@/lib/db/schema';
@@ -65,5 +66,12 @@ export async function deleteDeck(deckId: string) {
     const id = parseDeckId(deckId);
     await db.delete(decks).where(and(eq(decks.id, id), eq(decks.ownerId, user.id)));
     return {};
+  });
+}
+
+export async function replaceDeck(targetDeckId: string, sourceDraftDeckId: string) {
+  return runAction(async () => {
+    const user = await getActionUser();
+    return replaceDeckContent(user.id, targetDeckId, sourceDraftDeckId);
   });
 }

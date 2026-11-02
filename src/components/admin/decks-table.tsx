@@ -57,7 +57,7 @@ export function DecksTable({ rows }: { rows: DeckRowData[] }) {
                 <TableCell className="max-w-[16rem] whitespace-normal font-medium">{d.title}</TableCell>
                 <TableCell className="whitespace-normal">
                   {d.ownerName}
-                  <span className="block text-xs text-slate-500">{d.ownerEmail}</span>
+                  <span className="block text-xs text-slate-600">{d.ownerEmail}</span>
                 </TableCell>
                 <TableCell className="text-right tabular-nums">{d.questionCount}</TableCell>
                 <TableCell>
@@ -85,7 +85,7 @@ export function DecksTable({ rows }: { rows: DeckRowData[] }) {
             ))}
             {rows.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={7} className="py-8 text-center text-slate-500">
+                <TableCell colSpan={7} className="py-8 text-center text-slate-600">
                   Không có bộ đề nào.
                 </TableCell>
               </TableRow>

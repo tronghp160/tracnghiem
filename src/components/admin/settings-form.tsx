@@ -55,7 +55,7 @@ export function SettingsAdminForm({ initial }: { initial: AppSettingsShape }) {
         <Checkbox checked={open} onCheckedChange={(v) => setOpen(v === true)} className="mt-0.5 size-6" data-testid="registration-open" />
         <span>
           <span className="block font-medium">Cho phép đăng ký tài khoản mới</span>
-          <span className="block text-sm text-slate-500">Tắt đi nếu chỉ muốn người đã có tài khoản sử dụng. Email trong ADMIN_EMAILS vẫn đăng ký được.</span>
+          <span className="block text-sm text-slate-600">Tắt đi nếu chỉ muốn người đã có tài khoản sử dụng. Email trong ADMIN_EMAILS vẫn đăng ký được.</span>
         </span>
       </label>
       {NUMBER_FIELDS.map((f) => (
@@ -68,7 +68,7 @@ export function SettingsAdminForm({ initial }: { initial: AppSettingsShape }) {
             value={nums[f.key]}
             onChange={(e) => setNums((n) => ({ ...n, [f.key]: e.target.value.replace(/\D/g, '') }))}
           />
-          <p className="text-xs text-slate-500">{f.hint}</p>
+          <p className="text-xs text-slate-600">{f.hint}</p>
         </div>
       ))}
       <Button type="submit" className="h-11" disabled={busy} data-testid="save-settings">

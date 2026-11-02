@@ -39,13 +39,13 @@ export default async function AdminDeckDetailPage({ params }: { params: Promise<
         </h2>
         {summary ? (
           <dl className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
-            <dt className="text-slate-500">Cách đánh dấu đáp án</dt>
+            <dt className="text-slate-600">Cách đánh dấu đáp án</dt>
             <dd>{summary.markingMethod.label ?? markingLabel(summary.markingMethod.feature, summary.markingMethod.value)}</dd>
-            <dt className="text-slate-500">Độ phủ nhận diện</dt>
+            <dt className="text-slate-600">Độ phủ nhận diện</dt>
             <dd>{Math.round(summary.markingMethod.coverage * 100)}%</dd>
-            <dt className="text-slate-500">Thời gian đọc</dt>
+            <dt className="text-slate-600">Thời gian đọc</dt>
             <dd>{summary.durationMs} ms</dd>
-            <dt className="text-slate-500">Cảnh báo / lỗi theo loại</dt>
+            <dt className="text-slate-600">Cảnh báo / lỗi theo loại</dt>
             <dd>
               {Object.entries(summary.issueCounts).length === 0
                 ? 'Không có'
@@ -53,11 +53,11 @@ export default async function AdminDeckDetailPage({ params }: { params: Promise<
                     .map(([k, v]) => `${k}×${v}`)
                     .join(', ')}
             </dd>
-            <dt className="text-slate-500">File nguồn</dt>
+            <dt className="text-slate-600">File nguồn</dt>
             <dd>{deck.sourceFiles.map((f) => f.name).join(', ') || '—'}</dd>
           </dl>
         ) : (
-          <p className="text-sm text-slate-500">Không có thông tin.</p>
+          <p className="text-sm text-slate-600">Không có thông tin.</p>
         )}
         {summary && summary.warnings.length > 0 ? (
           <ul className="mt-2 list-disc pl-5 text-sm text-amber-800">

@@ -90,7 +90,7 @@ function OptionLetter({
       className={cn(
         'flex size-11 shrink-0 items-center justify-center rounded-full border-2 text-base font-bold transition-colors focus-visible:ring-3 focus-visible:ring-blue-300 focus-visible:outline-none',
         correct
-          ? 'border-green-600 bg-green-600 text-white'
+          ? 'border-green-600 bg-green-700 text-white'
           : 'border-slate-300 bg-white text-slate-700 hover:border-blue-500 hover:bg-blue-50',
       )}
       onPointerDown={() => {
@@ -268,9 +268,9 @@ export const QuestionCard = memo(function QuestionCard({
         ) : null}
         <h3 className="text-base font-bold">
           Câu {q.originalNumber ?? '?'}{' '}
-          <span className="text-xs font-normal text-slate-500">(số trong file: {q.originalNumber ?? 'không rõ'})</span>
+          <span className="text-xs font-normal text-slate-600">(số trong file: {q.originalNumber ?? 'không rõ'})</span>
         </h3>
-        {chapterTitle ? <span className="truncate text-xs text-slate-500">· {chapterTitle}</span> : null}
+        {chapterTitle ? <span className="truncate text-xs text-slate-600">· {chapterTitle}</span> : null}
         {q.editedByUser ? <Badge className="bg-blue-100 text-blue-800 hover:bg-blue-100">Đã sửa</Badge> : null}
         {q.excluded ? <Badge className="bg-slate-200 text-slate-700 hover:bg-slate-200">Đã bỏ qua</Badge> : null}
         <span className="ml-auto flex items-center gap-1">
@@ -367,7 +367,7 @@ export const QuestionCard = memo(function QuestionCard({
                     onToggle={() => actions.setAnswer(q, o.key, { multi: true })}
                   />
                   <span className="min-w-0 flex-1 whitespace-pre-line break-words pt-2 text-base leading-snug">
-                    {o.text || <span className="italic text-slate-400">(trống)</span>}
+                    {o.text || <span className="italic text-slate-500">(trống)</span>}
                   </span>
                 </li>
               );

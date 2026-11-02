@@ -96,12 +96,12 @@ export function CompactListView({ items, chapters }: { items: ListItem[]; chapte
                   <span className="w-12 shrink-0 font-semibold">{q.originalNumber ?? '?'}</span>
                   <span className="min-w-0 truncate text-sm text-slate-700">
                     {q.stem.slice(0, 60) || '(không có nội dung)'}
-                    {chapterTitle ? <span className="ml-1 text-xs text-slate-400">· {chapterTitle}</span> : null}
+                    {chapterTitle ? <span className="ml-1 text-xs text-slate-500">· {chapterTitle}</span> : null}
                   </span>
                 </button>
                 {error ? <CircleAlert className="size-4 shrink-0 text-red-600" aria-label="Có lỗi" /> : null}
                 {warning ? <AlertTriangle className="size-4 shrink-0 text-amber-600" aria-label="Có cảnh báo" /> : null}
-                {q.excluded ? <EyeOff className="size-4 shrink-0 text-slate-500" aria-label="Đã bỏ qua" /> : null}
+                {q.excluded ? <EyeOff className="size-4 shrink-0 text-slate-600" aria-label="Đã bỏ qua" /> : null}
                 <span className="w-10 shrink-0 text-right font-bold text-green-700">{q.correctKeys.join('') || '?'}</span>
               </li>
             );

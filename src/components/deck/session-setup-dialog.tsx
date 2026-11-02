@@ -173,7 +173,7 @@ export function SessionSetupDialog({
                       className="size-5"
                     />
                     <span className="min-w-0 flex-1">{c.title}</span>
-                    <span className="shrink-0 text-xs text-slate-500">{c.total} câu</span>
+                    <span className="shrink-0 text-xs text-slate-600">{c.total} câu</span>
                   </label>
                 </li>
               ))}
@@ -183,7 +183,7 @@ export function SessionSetupDialog({
 
         <fieldset className="space-y-2">
           <legend className="mb-1 text-sm font-medium">
-            Số câu <span className="font-normal text-slate-500">(có {available} câu)</span>
+            Số câu <span className="font-normal text-slate-600">(có {available} câu)</span>
           </legend>
           <div className="flex flex-wrap gap-2">
             {COUNTS.map((c) => (
@@ -223,7 +223,7 @@ export function SessionSetupDialog({
             <Checkbox checked={shuffleOptions} onCheckedChange={(v) => setShuffleOptions(v === true)} className="mt-0.5 size-5" />
             <span>
               Trộn phương án
-              <span className="block text-xs text-slate-500">
+              <span className="block text-xs text-slate-600">
                 Nhãn A/B/C/D hiển thị theo vị trí mới. Câu có &quot;Cả A và B…&quot; không bao giờ bị trộn.
               </span>
             </span>
@@ -247,7 +247,7 @@ export function SessionSetupDialog({
                     value={minutes}
                     onChange={(e) => setMinutes(e.target.value.replace(/\D/g, '').slice(0, 3))}
                   />
-                  <span className="text-slate-500">(mặc định 1 phút / câu)</span>
+                  <span className="text-slate-600">(mặc định 1 phút / câu)</span>
                 </div>
               ) : null}
             </div>

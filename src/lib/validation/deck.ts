@@ -124,6 +124,8 @@ export const createDraftSchema = z.object({
   totalQuestions: z.number().int().min(0).max(100000),
   chapters: z.array(chapterBatchSchema).min(1).max(1000),
   final: z.boolean().default(false),
+  /** the draft is only a temporary holder for "Thay bằng file mới": it may exceed the deck limit by one */
+  forReplace: z.boolean().default(false),
 });
 
 export const importFailureSchema = z.object({

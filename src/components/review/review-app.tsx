@@ -43,14 +43,14 @@ import { useReviewActions } from './use-review-actions';
 function SaveIndicator({ status, onRetry }: { status: SaveStatus; onRetry: () => void }) {
   if (status === 'saving') {
     return (
-      <span className="flex items-center gap-1 text-sm text-slate-500" role="status">
+      <span className="flex items-center gap-1 text-sm text-slate-600" role="status">
         <Loader2 className="size-4 animate-spin" aria-hidden /> Đang lưu…
       </span>
     );
   }
   if (status === 'dirty') {
     return (
-      <span className="flex items-center gap-1 text-sm text-slate-500" role="status">
+      <span className="flex items-center gap-1 text-sm text-slate-600" role="status">
         <Cloud className="size-4" aria-hidden /> Chưa lưu
       </span>
     );
@@ -153,7 +153,7 @@ function TopBar({ deckId, onFinish }: { deckId: string; onFinish: () => void }) 
               <Printer aria-hidden />
             </Link>
           </Button>
-          <Button className="h-10 bg-green-600 hover:bg-green-700" onClick={onFinish} data-testid="finish-review">
+          <Button className="h-10 bg-green-700 hover:bg-green-800" onClick={onFinish} data-testid="finish-review">
             <CheckCircle2 aria-hidden /> {status === 'ready' ? 'Xong' : 'Hoàn tất kiểm tra'}
           </Button>
         </div>
@@ -195,7 +195,7 @@ function FilterBar({ data }: { data: ReviewData }) {
           ))}
         </div>
         <div className="relative min-w-48 flex-1">
-          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400" aria-hidden />
+          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-500" aria-hidden />
           <Input
             value={search}
             onChange={(e) => store.getState().setSearch(e.target.value)}

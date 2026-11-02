@@ -295,7 +295,7 @@ export function StudyClient({ view }: { view: StudySessionView }) {
           <p className="text-base font-semibold" data-testid="position">
             Câu {index + 1}/{questions.length}
           </p>
-          <p className="truncate text-xs text-slate-500">{view.deckTitle}</p>
+          <p className="truncate text-xs text-slate-600">{view.deckTitle}</p>
         </div>
         {remaining !== null ? (
           <span
@@ -319,7 +319,7 @@ export function StudyClient({ view }: { view: StudySessionView }) {
           onClick={star}
           data-testid="star"
         >
-          <Star className={cn('size-6', starred[q.id] ? 'fill-amber-400 text-amber-500' : 'text-slate-500')} aria-hidden />
+          <Star className={cn('size-6', starred[q.id] ? 'fill-amber-400 text-amber-500' : 'text-slate-600')} aria-hidden />
         </Button>
         <Button
           variant="ghost"
@@ -330,7 +330,7 @@ export function StudyClient({ view }: { view: StudySessionView }) {
           onClick={() => setFixing(true)}
           data-testid="report"
         >
-          <Flag className="size-5 text-slate-500" aria-hidden />
+          <Flag className="size-5 text-slate-600" aria-hidden />
         </Button>
         <Button variant="outline" size="icon" className="size-11" aria-label="Danh sách câu hỏi" onClick={() => setNavOpen(true)} data-testid="open-navigator">
           <Grid3x3 aria-hidden />
@@ -361,14 +361,14 @@ export function StudyClient({ view }: { view: StudySessionView }) {
           ))}
         </div>
         {!exam && chosen !== null ? (
-          <p className="text-sm text-slate-500" data-testid="feedback">
+          <p className="text-sm text-slate-600" data-testid="feedback">
             {keysOf(q)?.includes(chosen) ? 'Chính xác! ' : 'Chưa đúng. '}
             Câu gốc số {q.originalNumber ?? '?'} · {q.chapterTitle}
           </p>
         ) : null}
       </article>
 
-      <p className="mt-8 hidden text-xs text-slate-400 md:block">
+      <p className="mt-8 hidden text-xs text-slate-500 md:block">
         Phím tắt: 1–{Math.min(q.options.length, 8)} hoặc A–{LABELS[Math.min(q.options.length, 8) - 1]} chọn đáp án · Enter / Space câu tiếp · ← → trước / sau · S đánh dấu sao
       </p>
 

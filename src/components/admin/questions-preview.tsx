@@ -12,7 +12,7 @@ export function QuestionsPreview({ data }: { data: ReviewData }) {
           <details key={c.id} className="rounded-2xl border bg-white">
             <summary className="flex min-h-12 cursor-pointer items-center gap-2 px-4 py-2 font-semibold">
               {c.title}
-              <span className="text-sm font-normal text-slate-500">({list.length} câu)</span>
+              <span className="text-sm font-normal text-slate-600">({list.length} câu)</span>
             </summary>
             <ol className="space-y-3 border-t p-4">
               {list.map((q) => (

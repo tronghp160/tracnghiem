@@ -88,7 +88,7 @@ export default async function AdminImportLogsPage({
             ))}
             {data.rows.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={8} className="py-8 text-center text-slate-500">
+                <TableCell colSpan={8} className="py-8 text-center text-slate-600">
                   Chưa có bản ghi nào.
                 </TableCell>
               </TableRow>

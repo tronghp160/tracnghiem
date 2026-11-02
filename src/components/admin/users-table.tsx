@@ -141,7 +141,7 @@ export function UsersTable({ rows, currentUserId }: { rows: UserRowData[]; curre
             ))}
             {rows.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={7} className="py-8 text-center text-slate-500">
+                <TableCell colSpan={7} className="py-8 text-center text-slate-600">
                   Không có người dùng nào khớp.
                 </TableCell>
               </TableRow>

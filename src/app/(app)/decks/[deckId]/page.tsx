@@ -38,15 +38,15 @@ export default async function DeckPage({ params }: { params: Promise<{ deckId: s
             <p className="text-2xl font-bold" data-testid="total-questions">
               {deck.status === 'ready' ? overview.total : deck.questionCount}
             </p>
-            <p className="text-xs text-slate-500">câu hỏi</p>
+            <p className="text-xs text-slate-600">câu hỏi</p>
           </div>
           <div>
             <p className="text-2xl font-bold text-blue-600" data-testid="done-percent">{donePct}%</p>
-            <p className="text-xs text-slate-500">đã làm</p>
+            <p className="text-xs text-slate-600">đã làm</p>
           </div>
           <div>
             <p className="text-2xl font-bold text-green-600" data-testid="correct-percent">{overview.answered > 0 ? `${correctPct}%` : '—'}</p>
-            <p className="text-xs text-slate-500">đúng</p>
+            <p className="text-xs text-slate-600">đúng</p>
           </div>
           <Progress value={donePct} className="col-span-3 h-2" aria-label="Tiến độ bộ đề" />
         </div>

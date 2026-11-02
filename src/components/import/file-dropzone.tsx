@@ -60,6 +60,7 @@ export function FileDropzone({
           multiple
           accept=".docx,.doc,.pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
           className="sr-only"
+          aria-label="Chọn file đề cương (.docx)"
           data-testid="file-input"
           onChange={(e) => {
             onAdd(Array.from(e.target.files ?? []));
@@ -75,7 +76,7 @@ export function FileDropzone({
               <FileText className="size-5 shrink-0 text-blue-600" aria-hidden />
               <div className="min-w-0 flex-1">
                 <div className="truncate text-sm font-medium">{f.name}</div>
-                <div className="text-xs text-slate-500">{formatBytes(f.size)}</div>
+                <div className="text-xs text-slate-600">{formatBytes(f.size)}</div>
               </div>
               {files.length > 1 ? (
                 <>

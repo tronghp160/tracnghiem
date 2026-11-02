@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { ClipboardList, MoreHorizontal, Pencil, PencilLine, Trash2 } from 'lucide-react';
+import { ClipboardList, FileUp, MoreHorizontal, Pencil, PencilLine, Trash2 } from 'lucide-react';
 import { deleteDeck, renameDeck } from '@/actions/deck';
 import { Button } from '@/components/ui/button';
 import {
@@ -77,6 +77,11 @@ export function DeckActions({ deckId, title, subject }: { deckId: string; title:
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
+            <DropdownMenuItem asChild className="h-10">
+              <Link href={`/import?replace=${deckId}`} data-testid="replace-deck">
+                <FileUp aria-hidden /> Thay bằng file mới
+              </Link>
+            </DropdownMenuItem>
             <DropdownMenuItem className="h-10" onSelect={() => setDialog('rename')}>
               <PencilLine aria-hidden /> Đổi tên
             </DropdownMenuItem>

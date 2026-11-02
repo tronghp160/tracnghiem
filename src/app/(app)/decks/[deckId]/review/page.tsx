@@ -7,6 +7,7 @@ import { loadReviewData } from '@/lib/services/review-service';
 
 export const metadata: Metadata = { title: 'Đối chiếu bộ đề' };
 export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
 
 export default async function ReviewPage({ params }: { params: Promise<{ deckId: string }> }) {
   const { deckId } = await params;

@@ -87,7 +87,7 @@ test.describe('review screen', () => {
     await page.getByTestId('finish-review').click();
     await page.getByRole('button', { name: /Bỏ qua 2 câu lỗi và hoàn tất/ }).click();
     await page.waitForURL(/\/decks\/[0-9a-f-]+$/);
-    await expect(page.getByText('14 câu · 1 chương')).toBeVisible();
+    await expect(page.getByTestId('total-questions')).toHaveText('14');
   });
 
   test('fixture 11: rename, split and merge chapters; edit a question', async ({ page }) => {
@@ -108,6 +108,7 @@ test.describe('review screen', () => {
     await page.getByRole('menuitem', { name: 'Gộp với chương trước' }).click();
     await expect(page.getByTestId('review-counts')).toContainText('30 câu · 2 chương');
     await expect(page.getByTestId('chapter-stats')).toContainText('22 câu');
+    await expect(page.getByRole('menu')).toBeHidden(); // wait until the previous dropdown has fully closed
 
     // split it again at Câu 5 (which is the 5th question of the merged chapter)
     await page.getByTestId('chapter-menu').click();

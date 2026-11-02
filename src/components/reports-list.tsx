@@ -45,7 +45,7 @@ export function ReportsList({ rows }: { rows: ReportRow[] }) {
 
   if (rows.length === 0) {
     return (
-      <p className="rounded-2xl border border-dashed bg-white p-8 text-center text-slate-500">
+      <p className="rounded-2xl border border-dashed bg-white p-8 text-center text-slate-600">
         Chưa có báo lỗi nào cho các bộ đề của bạn.
       </p>
     );
@@ -57,7 +57,7 @@ export function ReportsList({ rows }: { rows: ReportRow[] }) {
           <div className="flex flex-wrap items-center gap-2">
             <Badge className={STATUS[r.status].className}>{STATUS[r.status].label}</Badge>
             <span className="font-semibold">{r.reasonLabel}</span>
-            <span className="text-sm text-slate-500">
+            <span className="text-sm text-slate-600">
               · Câu {r.originalNumber ?? '?'} · {r.chapterTitle} · {r.deckTitle}
             </span>
           </div>

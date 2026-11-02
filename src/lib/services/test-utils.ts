@@ -60,6 +60,7 @@ export function draftInput(over: Partial<CreateDraftInput> = {}): CreateDraftInp
     totalQuestions: total,
     chapters,
     final: true,
+    forReplace: false,
     ...over,
   };
 }

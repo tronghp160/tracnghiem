@@ -52,7 +52,7 @@ function SortableItem({
     >
       <button
         type="button"
-        className="flex w-7 shrink-0 cursor-grab touch-none items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+        className="flex w-7 shrink-0 cursor-grab touch-none items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700"
         aria-label={`Kéo để sắp xếp chương ${chapter.title}`}
         {...attributes}
         {...listeners}
@@ -71,7 +71,7 @@ function SortableItem({
       >
         <span className="min-w-0 flex-1">
           <span className="line-clamp-2 text-sm font-semibold">{chapter.title}</span>
-          <span className="block text-xs text-slate-500">
+          <span className="block text-xs text-slate-600">
             {stats.count} câu{rangeText(stats.firstNumber, stats.lastNumber)}
           </span>
         </span>
@@ -109,7 +109,7 @@ export function ChapterSidebar({ onAddChapter }: { onAddChapter: () => void }) {
 
   return (
     <nav aria-label="Danh sách chương" className="space-y-2">
-      <h2 className="px-1 text-sm font-semibold uppercase tracking-wide text-slate-500">Chương</h2>
+      <h2 className="px-1 text-sm font-semibold uppercase tracking-wide text-slate-600">Chương</h2>
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
         <SortableContext items={data.chapters.map((c) => c.id)} strategy={verticalListSortingStrategy}>
           <ul className="space-y-1">

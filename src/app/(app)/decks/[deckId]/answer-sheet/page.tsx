@@ -40,7 +40,7 @@ export default async function AnswerSheetPage({ params }: { params: Promise<{ de
             {(data.questions[c.id] ?? []).map((q) => (
               <li
                 key={q.id}
-                className={`rounded border px-2 py-1.5 text-center text-sm font-semibold ${q.excluded ? 'text-slate-400 line-through' : ''} ${q.correctKeys.length === 0 ? 'border-red-300 text-red-700' : 'border-slate-300'}`}
+                className={`rounded border px-2 py-1.5 text-center text-sm font-semibold ${q.excluded ? 'text-slate-500 line-through' : ''} ${q.correctKeys.length === 0 ? 'border-red-300 text-red-700' : 'border-slate-300'}`}
               >
                 {q.originalNumber ?? '?'}-{q.correctKeys.join('') || '?'}
               </li>

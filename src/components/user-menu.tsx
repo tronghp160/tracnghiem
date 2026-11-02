@@ -49,7 +49,7 @@ export function UserMenu({
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuLabel className="space-y-0.5">
           <div className="truncate text-sm font-semibold">{name}</div>
-          <div className="truncate text-xs font-normal text-slate-500">{email}</div>
+          <div className="truncate text-xs font-normal text-slate-600">{email}</div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild className="h-10">

@@ -19,7 +19,7 @@ export function DeckCard({ deck }: { deck: DeckListItem }) {
           <h2 className="line-clamp-2 text-lg font-semibold leading-snug group-hover:text-blue-700">
             {deck.title}
           </h2>
-          {deck.subject ? <p className="truncate text-sm text-slate-500">{deck.subject}</p> : null}
+          {deck.subject ? <p className="truncate text-sm text-slate-600">{deck.subject}</p> : null}
         </div>
         {deck.status === 'draft' ? (
           <Badge className="shrink-0 bg-amber-100 text-amber-800 hover:bg-amber-100">
@@ -37,13 +37,13 @@ export function DeckCard({ deck }: { deck: DeckListItem }) {
       {deck.status === 'ready' ? (
         <div className="space-y-1">
           <Progress value={donePct} className="h-2" aria-label="Tiến độ đã làm" />
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-600">
             Đã làm {deck.answered}/{deck.questionCount} câu
             {deck.answered > 0 ? ` · đúng ${correctPct}%` : ''}
           </p>
         </div>
       ) : (
-        <p className="text-xs text-slate-500">Bấm để đối chiếu từng câu với file gốc.</p>
+        <p className="text-xs text-slate-600">Bấm để đối chiếu từng câu với file gốc.</p>
       )}
     </Link>
   );

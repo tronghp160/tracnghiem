@@ -70,7 +70,7 @@ export function ReportsAdmin({ rows }: { rows: AdminReportRow[] }) {
   return (
     <>
       {rows.length === 0 ? (
-        <p className="rounded-2xl border border-dashed bg-white p-8 text-center text-slate-500">Không có báo lỗi nào.</p>
+        <p className="rounded-2xl border border-dashed bg-white p-8 text-center text-slate-600">Không có báo lỗi nào.</p>
       ) : (
         <ul className="space-y-3">
           {rows.map((r) => (
@@ -78,7 +78,7 @@ export function ReportsAdmin({ rows }: { rows: AdminReportRow[] }) {
               <div className="flex flex-wrap items-center gap-2">
                 <Badge className={STATUS[r.status].className}>{STATUS[r.status].label}</Badge>
                 <span className="font-semibold">{r.reasonLabel}</span>
-                <span className="text-sm text-slate-500">
+                <span className="text-sm text-slate-600">
                   · Câu {r.originalNumber ?? '?'} · {r.deckTitle} · bởi {r.reporterEmail}
                 </span>
               </div>

@@ -108,7 +108,7 @@ export function QuestionList({
 }) {
   if (items.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed bg-white p-8 text-center text-slate-500">
+      <div className="rounded-2xl border border-dashed bg-white p-8 text-center text-slate-600">
         Không có câu nào để hiển thị.
       </div>
     );

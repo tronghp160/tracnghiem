@@ -219,7 +219,7 @@ export function SplitQuestionDialog({
         <div className="space-y-1.5">
           <Label htmlFor="split-stem">Nội dung câu hỏi thứ hai</Label>
           <AutoTextarea id="split-stem" value={stem} onChange={(e) => setStem(e.target.value)} placeholder="Gõ hoặc dán nội dung câu hỏi thứ hai…" />
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-600">
             Có thể để trống rồi sửa sau. Nếu nội dung câu 2 đang nằm trong phương án trước, hãy copy sang đây và xoá khỏi phương án.
           </p>
         </div>

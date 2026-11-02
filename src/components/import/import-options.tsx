@@ -15,6 +15,7 @@ export function ImportOptions({
   onChapterModeChange,
   fileCount,
   disabled,
+  hideNames,
 }: {
   title: string;
   subject: string;
@@ -24,10 +25,11 @@ export function ImportOptions({
   onChapterModeChange: (v: WorkerOptions['chapterMode']) => void;
   fileCount: number;
   disabled?: boolean;
+  hideNames?: boolean;
 }) {
   return (
     <div className="space-y-4 rounded-2xl border bg-white p-4 sm:p-5">
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className={hideNames ? 'hidden' : 'grid gap-4 sm:grid-cols-2'}>
         <div className="space-y-1.5">
           <Label htmlFor="deck-title">Tên bộ đề</Label>
           <Input

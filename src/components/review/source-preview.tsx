@@ -5,7 +5,7 @@ import type { SourceBlock } from '@/lib/parser';
 export function SourcePreview({ source }: { source: SourceBlock | null }) {
   if (!source || source.lines.length === 0) {
     return (
-      <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-500">
+      <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-600">
         Không có đoạn gốc (câu này được tạo hoặc tách trong lúc sửa).
       </p>
     );
@@ -21,7 +21,7 @@ export function SourcePreview({ source }: { source: SourceBlock | null }) {
           className="whitespace-pre-wrap break-words rounded px-1"
           style={{ backgroundColor: blockBackground(line.cellShading ?? line.paraShading) }}
         >
-          {line.listLabel ? <span className="mr-1 text-slate-500">{line.listLabel}</span> : null}
+          {line.listLabel ? <span className="mr-1 text-slate-600">{line.listLabel}</span> : null}
           {line.segments.map((seg, j) => (
             <span key={j} style={runStyle(seg.fmt)}>
               {seg.text}

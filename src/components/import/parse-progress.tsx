@@ -17,7 +17,7 @@ export function ParseProgress({ progress }: { progress: ProgressInfo | null }) {
         <p className="text-sm text-slate-600">{text}</p>
       </div>
       <Progress value={percent} className="h-2 w-full max-w-sm" aria-label="Tiến độ đọc file" />
-      <p className="text-xs text-slate-500">File được đọc ngay trên máy bạn, không tải lên máy chủ.</p>
+      <p className="text-xs text-slate-600">File được đọc ngay trên máy bạn, không tải lên máy chủ.</p>
     </div>
   );
 }

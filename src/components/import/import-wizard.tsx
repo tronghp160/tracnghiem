@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { ArrowLeft, CheckCircle2, Loader2, RotateCcw } from 'lucide-react';
 import type { ActionResult } from '@/lib/action-error';
-import { abortDraftDeck, appendDraftBatch, createDraftDeck, reportImportFailure } from '@/actions/deck';
+import { abortDraftDeck, appendDraftBatch, createDraftDeck, replaceDeck, reportImportFailure } from '@/actions/deck';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -41,7 +41,7 @@ function Stepper({ step }: { step: Step }) {
           <span
             className={cn(
               'flex size-7 items-center justify-center rounded-full text-xs font-semibold',
-              i < activeIndex && 'bg-green-600 text-white',
+              i < activeIndex && 'bg-green-700 text-white',
               i === activeIndex && 'bg-blue-600 text-white',
               i > activeIndex && 'bg-slate-200 text-slate-600',
             )}
@@ -49,7 +49,7 @@ function Stepper({ step }: { step: Step }) {
           >
             {i < activeIndex ? '✓' : i + 1}
           </span>
-          <span className={cn('hidden sm:inline', i === activeIndex ? 'font-semibold' : 'text-slate-500')}>
+          <span className={cn('hidden sm:inline', i === activeIndex ? 'font-semibold' : 'text-slate-600')}>
             {s.label}
           </span>
           {i < STEPS.length - 1 ? <span className="h-px w-6 bg-slate-300 sm:w-10" aria-hidden /> : null}
@@ -59,12 +59,21 @@ function Stepper({ step }: { step: Step }) {
   );
 }
 
+export interface ReplaceTarget {
+  id: string;
+  title: string;
+  subject: string | null;
+}
+
 export function ImportWizard({
   maxFileMb,
   remainingDecks,
+  replaceTarget,
 }: {
   maxFileMb: number;
   remainingDecks: number;
+  /** set when the user chose "Thay bằng file mới" on an existing deck */
+  replaceTarget?: ReplaceTarget;
 }) {
   const router = useRouter();
   const parserRef = useRef<ParserClient | null>(null);
@@ -75,9 +84,9 @@ export function ImportWizard({
   const [inputMode, setInputMode] = useState<InputMode>('file');
   const [files, setFiles] = useState<File[]>([]);
   const [pasteText, setPasteText] = useState('');
-  const [title, setTitle] = useState('');
-  const [titleTouched, setTitleTouched] = useState(false);
-  const [subject, setSubject] = useState('');
+  const [title, setTitle] = useState(replaceTarget?.title ?? '');
+  const [titleTouched, setTitleTouched] = useState(!!replaceTarget);
+  const [subject, setSubject] = useState(replaceTarget?.subject ?? '');
   const [chapterMode, setChapterMode] = useState<WorkerOptions['chapterMode']>('perFile');
   const [hint, setHint] = useState<MarkingHint>('auto');
   const [progress, setProgress] = useState<ProgressInfo | null>(null);
@@ -149,7 +158,7 @@ export function ImportWizard({
       setError(inputMode === 'file' ? 'Hãy chọn ít nhất một file .docx.' : 'Hãy dán nội dung đề cương vào ô bên dưới.');
       return;
     }
-    if (remainingDecks <= 0) {
+    if (remainingDecks <= 0 && !replaceTarget) {
       setError('Bạn đã đạt giới hạn số bộ đề. Hãy xoá bớt bộ đề cũ rồi thử lại.');
       return;
     }
@@ -224,6 +233,7 @@ export function ImportWizard({
               totalQuestions: total,
               chapters: batch,
               final: isLast,
+              forReplace: !!replaceTarget,
             })
           : await appendDraftBatch(deckId as string, { chapters: batch, final: isLast });
       if (!res.ok) {
@@ -236,6 +246,22 @@ export function ImportWizard({
       if (i === 0) deckId = res.data.deckId ?? null;
       done += countBatchQuestions(batch);
       setSaved({ done, total });
+    }
+    if (replaceTarget && deckId) {
+      const replaced = await replaceDeck(replaceTarget.id, deckId);
+      if (!replaced.ok) {
+        toast.error(replaced.error, { duration: 8000 });
+        await abortDraftDeck(deckId, replaced.error);
+        setStep('summary');
+        setSaved(null);
+        return;
+      }
+      toast.success(
+        `Đã thay nội dung bộ đề. Giữ lại thống kê của ${replaced.data.matched}/${replaced.data.total} câu không đổi nội dung.`,
+        { duration: 8000 },
+      );
+      router.push(`/decks/${replaceTarget.id}/review`);
+      return;
     }
     toast.success('Đã lưu bộ đề. Hãy đối chiếu lại từng câu nhé!');
     router.push(`/decks/${deckId}/review`);
@@ -277,7 +303,16 @@ export function ImportWizard({
             </TabsContent>
           </Tabs>
 
+          {replaceTarget ? (
+            <Alert className="border-blue-300 bg-blue-50" data-testid="replace-banner">
+              <AlertTitle>Thay nội dung bộ đề &quot;{replaceTarget.title}&quot;</AlertTitle>
+              <AlertDescription>
+                Thống kê (đúng/sai, ★) của những câu giữ nguyên nội dung sẽ được giữ lại. Lịch sử các phiên học cũ sẽ bị xoá và bạn cần đối chiếu lại sau khi thay.
+              </AlertDescription>
+            </Alert>
+          ) : null}
           <ImportOptions
+            hideNames={!!replaceTarget}
             title={title}
             subject={subject}
             onTitleChange={(v) => {
