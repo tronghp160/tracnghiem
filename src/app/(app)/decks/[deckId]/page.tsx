@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Button } from '@/components/ui/button';
-import { getOwnedDeck, listChapters } from '@/lib/queries/decks';
+import { DeckActions } from '@/components/deck/deck-actions';
+import { DeckLauncher, DraftNotice } from '@/components/deck/deck-launcher';
+import { Progress } from '@/components/ui/progress';
+import { getOwnedDeck } from '@/lib/queries/decks';
 import { requireUser } from '@/lib/session';
+import { getDeckOverview } from '@/lib/services/study-service';
 
 export const metadata: Metadata = { title: 'Bộ đề' };
 export const dynamic = 'force-dynamic';
@@ -13,17 +15,44 @@ export default async function DeckPage({ params }: { params: Promise<{ deckId: s
   const user = await requireUser(`/decks/${deckId}`);
   const deck = await getOwnedDeck(user.id, deckId);
   if (!deck) notFound();
-  const chapters = await listChapters(deck.id);
+  const overview = await getDeckOverview(user.id, deck.id);
+
+  const donePct = overview.total > 0 ? Math.round((overview.answered / overview.total) * 100) : 0;
+  const correctPct = overview.answered > 0 ? Math.round((overview.correct / overview.answered) * 100) : 0;
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-bold" data-testid="deck-title">{deck.title}</h1>
-      <p className="text-slate-600">
-        {deck.questionCount} câu · {chapters.length} chương
-      </p>
-      <Button asChild variant="outline">
-        <Link href={`/decks/${deck.id}/review`}>Sửa đề</Link>
-      </Button>
+    <div className="mx-auto w-full max-w-4xl space-y-5">
+      <header className="space-y-3">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="text-2xl font-bold leading-tight" data-testid="deck-title">
+              {deck.title}
+            </h1>
+            {deck.subject ? <p className="text-slate-600">{deck.subject}</p> : null}
+          </div>
+          <DeckActions deckId={deck.id} title={deck.title} subject={deck.subject} />
+        </div>
+
+        <div className="grid grid-cols-3 gap-3 rounded-2xl border bg-white p-4 text-center">
+          <div>
+            <p className="text-2xl font-bold" data-testid="total-questions">
+              {deck.status === 'ready' ? overview.total : deck.questionCount}
+            </p>
+            <p className="text-xs text-slate-500">câu hỏi</p>
+          </div>
+          <div>
+            <p className="text-2xl font-bold text-blue-600" data-testid="done-percent">{donePct}%</p>
+            <p className="text-xs text-slate-500">đã làm</p>
+          </div>
+          <div>
+            <p className="text-2xl font-bold text-green-600" data-testid="correct-percent">{overview.answered > 0 ? `${correctPct}%` : '—'}</p>
+            <p className="text-xs text-slate-500">đúng</p>
+          </div>
+          <Progress value={donePct} className="col-span-3 h-2" aria-label="Tiến độ bộ đề" />
+        </div>
+      </header>
+
+      {deck.status === 'draft' ? <DraftNotice deckId={deck.id} /> : <DeckLauncher deckId={deck.id} overview={overview} />}
     </div>
   );
 }

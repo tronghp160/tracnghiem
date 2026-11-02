@@ -927,12 +927,12 @@ Dùng thư viện `docx` để tạo các file vào `fixtures/generated/`, mỗi
 - **Hoàn thành khi:** với fixture 13: thấy đủ lỗi, sửa từng lỗi bằng UI, reload trang thấy thay đổi còn nguyên, hoàn tất được; với fixture 11: tách/đổi tên chương đúng; thao tác mượt trên mobile 375px.
 
 ### Phase 5 — Học & Thi
-- [ ] Trang bộ đề `/decks/[id]` (chương, tiến độ, các nút chế độ, "Tiếp tục phiên dở").
-- [ ] Dialog thiết lập phiên + `startSession` (seeded shuffle, noShuffle).
-- [ ] Màn làm bài: chế độ Luyện tập & Thi thử, phím tắt, bảng điều hướng, đồng hồ, ★, thoát.
-- [ ] `submitAnswer` (hàng đợi + retry, localStorage khi offline), `finishSession`.
-- [ ] Trang kết quả + "Làm lại câu sai".
-- [ ] Chế độ Ôn câu sai, Câu đánh dấu ★.
+- [x] Trang bộ đề `/decks/[id]` (chương, tiến độ, các nút chế độ, "Tiếp tục phiên dở").
+- [x] Dialog thiết lập phiên + `startSession` (seeded shuffle, noShuffle).
+- [x] Màn làm bài: chế độ Luyện tập & Thi thử, phím tắt, bảng điều hướng, đồng hồ, ★, thoát.
+- [x] `submitAnswer` (hàng đợi + retry, localStorage khi offline), `finishSession`.
+- [x] Trang kết quả + "Làm lại câu sai".
+- [x] Chế độ Ôn câu sai, Câu đánh dấu ★.
 - **Hoàn thành khi:** làm trọn 1 phiên luyện tập và 1 phiên thi thử ở mobile & desktop; refresh giữa phiên không mất tiến độ; thứ tự phương án đã trộn giữ nguyên khi refresh; chấm điểm đúng (có test unit cho logic chấm với optionOrders).
 
 ### Phase 6 — Thống kê & báo lỗi
@@ -1082,3 +1082,13 @@ _(Claude Code ghi các quyết định/thay đổi so với plan vào đây)_
 - `questionCount` của deck = số câu **chưa bị bỏ qua** (cập nhật mỗi lần lưu patch / finalize). `finalizeDeck` chặn nếu còn câu lỗi, trừ khi `excludeErrored` (đặt `excluded=true` cho các câu lỗi).
 - Trang `/decks/[id]/answer-sheet` (in được, ẩn header khi in) và trang `/decks/[id]` tối thiểu đã có; trang bộ đề đầy đủ làm ở Phase 5.
 - Mobile: thanh trên của màn đối chiếu chỉ `sticky` từ màn hình `sm` trở lên để không chiếm chỗ trên điện thoại.
+
+### Phase 5
+- **Chấm điểm theo key GỐC:** `session_answers.chosen_key` lưu key gốc (A/B/C/D trước khi trộn); thứ tự phương án hiển thị lưu trong `study_sessions.option_orders` (danh sách key gốc theo thứ tự hiển thị) → refresh không đổi, nhãn A/B/C/D hiển thị theo **vị trí** (`LABELS[i]`). Câu `noShuffle` không bao giờ trộn. `shuffle.ts` dùng RNG có seed (mulberry32) — có test; logic chấm ở `lib/study/grading.ts` + `study-service.ts` (test tích hợp bằng PGlite).
+- **Câu có nhiều đáp án đúng** (người dùng gán 2 key): chọn **một** trong các key đúng là đúng (đơn giản hơn cho sinh viên; UI làm bài vẫn là chọn 1 phương án).
+- **Luyện tập** (và Ôn câu sai / Câu ★) gửi sẵn `correctKeys` cho client để hiện kết quả tức thì (không chờ mạng) — server vẫn chấm và cập nhật thống kê, **câu trả lời đầu tiên mới được tính** (gửi lại không cộng thêm). **Thi thử không gửi đáp án xuống client**; chấm ở `finishSession` (câu chưa làm tính sai nhưng không ghi vào thống kê "câu sai").
+- **Hàng đợi câu trả lời** (`lib/study/answer-queue.ts`, có test): lưu localStorage theo phiên, chỉ giữ đáp án mới nhất mỗi câu, tự gửi lại khi lỗi mạng / khi có mạng trở lại; `finish` phải xả hết hàng đợi trước khi nộp.
+- Đồng hồ thi tính từ `startedAt` của server (refresh không reset); hết giờ tự nộp.
+- Phím tắt dùng `useEffectEvent` (React 19.2+). Lint của eslint-config-next (react-hooks compiler rules) không chấp nhận `useCallback` có dependency suy ra khác → dùng hàm thường.
+- Trang bộ đề: nút Luyện tập / Thi thử / Ôn câu sai (số câu, disabled nếu 0) / Câu ★, thẻ chương có tiến độ, banner "Tiếp tục phiên dở (7/20)", Sửa đề / Bảng đáp án / Đổi tên / Xoá. Bộ đề `draft` chỉ hiện nhắc "tiếp tục đối chiếu". "Thay bằng file mới" (8.4) sẽ làm ở Phase 8.
+- Kết quả có so sánh với lần làm trước cùng kiểu (`previousPercent`), thống kê theo chương, danh sách câu sai mở rộng được, "Làm lại các câu sai" (`fromSessionId`).
