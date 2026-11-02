@@ -1,0 +1,8 @@
+.next
+node_modules
+drizzle
+fixtures
+pnpm-lock.yaml
+PLAN-on-trac-nghiem.md
+coverage
+.data
