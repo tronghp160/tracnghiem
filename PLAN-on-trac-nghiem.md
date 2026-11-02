@@ -879,16 +879,16 @@ Dùng thư viện `docx` để tạo các file vào `fixtures/generated/`, mỗi
 - **Hoàn thành khi:** `pnpm dev` chạy, `pnpm build` thành công, trang chủ hiển thị tiếng Việt đúng font.
 
 ### Phase 1 — Database & Đăng nhập
-- [ ] Cài drizzle-orm, drizzle-kit, @neondatabase/serverless, better-auth, zod.
-- [ ] `src/lib/db/index.ts` (Pool neon-serverless + drizzle). `drizzle.config.ts`.
-- [ ] Cấu hình Better Auth + plugin admin; sinh schema auth bằng CLI; gộp với `schema.ts` nghiệp vụ (mục 5). Migration đầu tiên.
-- [ ] Route `/api/auth/[...all]`, `auth-client.ts`.
-- [ ] Trang `/login`, `/register` (form + validate client + lỗi tiếng Việt), nút đăng xuất ở header.
-- [ ] `session.ts` (`requireUser`, `requireAdmin`), proxy/middleware chặn route.
-- [ ] Hook gán admin theo `ADMIN_EMAILS`; script `promote-admin.ts`.
-- [ ] `app_settings` + hàm `getSetting(key, default)`; chặn đăng ký nếu `registration_open=false`.
-- [ ] Layout `(app)` với header: logo, "Bộ đề của tôi", "Tải đề mới", menu tài khoản (Cài đặt, Quản trị nếu admin, Đăng xuất).
-- [ ] Dashboard trống có empty state.
+- [x] Cài drizzle-orm, drizzle-kit, @neondatabase/serverless, better-auth, zod.
+- [x] `src/lib/db/index.ts` (Pool neon-serverless + drizzle). `drizzle.config.ts`.
+- [x] Cấu hình Better Auth + plugin admin; sinh schema auth bằng CLI; gộp với `schema.ts` nghiệp vụ (mục 5). Migration đầu tiên.
+- [x] Route `/api/auth/[...all]`, `auth-client.ts`.
+- [x] Trang `/login`, `/register` (form + validate client + lỗi tiếng Việt), nút đăng xuất ở header.
+- [x] `session.ts` (`requireUser`, `requireAdmin`), proxy/middleware chặn route.
+- [x] Hook gán admin theo `ADMIN_EMAILS`; script `promote-admin.ts`.
+- [x] `app_settings` + hàm `getSetting(key, default)`; chặn đăng ký nếu `registration_open=false`.
+- [x] Layout `(app)` với header: logo, "Bộ đề của tôi", "Tải đề mới", menu tài khoản (Cài đặt, Quản trị nếu admin, Đăng xuất).
+- [x] Dashboard trống có empty state.
 - **Hoàn thành khi:** đăng ký/đăng nhập/đăng xuất chạy; vào `/dashboard` khi chưa đăng nhập bị chuyển về `/login`; tài khoản trong `ADMIN_EMAILS` có role admin; user thường vào `/admin` thấy 404.
 
 ### Phase 2 — Parser (không UI)
@@ -1044,3 +1044,12 @@ _(Claude Code ghi các quyết định/thay đổi so với plan vào đây)_
 - Next.js 16.4.3 (Turbopack, Tailwind v4). Template mặc định bật `cacheComponents` + `partialPrefetching` → **tắt** vì app này gần như toàn trang động theo user; giữ cấu hình đơn giản.
 - shadcn/ui CLI mới mặc định style `base-nova` (Base UI) và sinh `import { cn } from "cn"` (gói npm bên thứ ba). Đã chuyển sang style `radix-nova` (Radix), tự viết `src/lib/utils.ts` (clsx + tailwind-merge) và đổi mọi import sang `@/lib/utils`; gỡ gói `cn`.
 - Máy dev không có Postgres/Docker và chưa có Neon. Sẽ dùng **PGlite** (Postgres chạy trong tiến trình, lưu ở `.data/pglite`) làm DB khi `DATABASE_URL` trống; có `DATABASE_URL` thì dùng Neon như plan. Chi tiết ở Phase 1.
+
+### Phase 1
+- **DB dev fallback:** `src/lib/db/index.ts` dùng Neon `Pool` (`drizzle-orm/neon-serverless`) khi có `DATABASE_URL`; không có thì dùng **PGlite** (`.data/pglite`, tự chạy migration qua `src/instrumentation.ts`). `db` là Proxy lazy → `next build` không mở kết nối. Migration chạy bằng `pnpm db:migrate` (`scripts/migrate.ts`, dùng migrator của drizzle-orm theo driver) thay vì `drizzle-kit migrate`, để chạy được cả PGlite lẫn Neon; `vercel-build` vẫn gọi `pnpm db:migrate`.
+- PGlite chỉ cho **một tiến trình** mở thư mục dữ liệu → khi `pnpm dev` đang chạy thì không chạy `pnpm admin:promote`/`db:migrate` cùng lúc (dừng dev server trước). Với DB thật (Neon) không có giới hạn này.
+- **Better Auth 1.7.15:** schema auth sinh bằng `pnpm dlx auth@latest generate --config scripts/auth-cli.config.ts --output src/lib/db/auth-schema.ts` (CLI mới tên `auth`, không còn `@better-auth/cli`). Instance `betterAuth` tạo lazy (`getAuth()`), route `/api/auth/[...all]` bọc `toNextJsHandler(getAuth())`.
+- **Next 16:** `proxy.ts` (đổi tên từ middleware) chỉ kiểm tra cookie bằng `getSessionCookie`; kiểm tra thật ở `requireUser()` / `requireAdmin()`.
+- Chặn đăng ký khi `registration_open=false` làm bằng `hooks.before` của Better Auth cho `/sign-up/email` (email trong `ADMIN_EMAILS` vẫn đăng ký được). Gán `role='admin'` theo `ADMIN_EMAILS` trong `databaseHooks.user.create.before`.
+- Rate limit dùng bộ có sẵn của Better Auth (bật ở production, lưu memory) + rule riêng cho sign-in (10/phút) và sign-up (5/phút).
+- Thêm 3 `IssueCode` ngoài plan (`COUNT_MISMATCH`, `AUTO_CHAPTER`, `MULTI_ANSWER_PICKED`) để gắn cảnh báo cấp chương/cấp câu có mã riêng.
