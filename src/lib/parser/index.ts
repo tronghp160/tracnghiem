@@ -6,6 +6,7 @@ import { NumberingEngine } from './docx/numbering';
 import { StyleResolver } from './docx/styles';
 import { unzipDocx } from './docx/unzip';
 import { documentLooksLegacy } from './normalize';
+import { PDF_WARNING, readPdfLines } from './pdf/extract';
 import { buildStructure } from './structure';
 import { countIssues, revalidate } from './validate';
 import {
@@ -20,6 +21,7 @@ import {
 
 export * from './types';
 export { MANUAL_REASON } from './constants';
+export { PDF_WARNING, readPdfLines };
 export { describeHexColor, highlightNameVi, markingLabel } from './marking-labels';
 export { countIssues, issueTotals, revalidate } from './validate';
 
@@ -119,6 +121,26 @@ export function textToLines(text: string): Line[] {
     blank = false;
   }
   return lines;
+}
+
+/** Adds the "experimental" notice every PDF result carries. */
+export function withPdfWarning(result: ParseResult): ParseResult {
+  if (!result.summary.warnings.includes(PDF_WARNING)) result.summary.warnings.unshift(PDF_WARNING);
+  return result;
+}
+
+/** Experimental: reads a text PDF (not a scan) with the same pipeline as .docx. */
+export async function parsePdf(
+  file: ArrayBuffer | Uint8Array,
+  opts: ParseOptions,
+  onStage?: StageCallback,
+): Promise<ParseResult> {
+  const t0 = now();
+  onStage?.('format');
+  const { lines } = await readPdfLines(file);
+  const result = reparse(lines, opts, onStage);
+  result.summary.durationMs = Math.round(now() - t0);
+  return withPdfWarning(result);
 }
 
 /** Plain text (pasted): no formatting, so only `*` markers, "Đáp án: B" lines and answer keys work. */

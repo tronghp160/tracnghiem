@@ -1,16 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { defaultTitle, formatBytes, validateImportFile } from './files';
+import { defaultTitle, formatBytes, isPdfFile, validateImportFile } from './files';
 
 describe('validateImportFile', () => {
   it('accepts a normal .docx', () => {
     expect(validateImportFile({ name: 'De cuong.DOCX', size: 5000 }, 15)).toBeNull();
   });
-  it('explains how to convert .doc and .pdf', () => {
+  it('explains how to convert .doc', () => {
     expect(validateImportFile({ name: 'a.doc', size: 10 }, 15)).toContain('Save As');
-    expect(validateImportFile({ name: 'a.pdf', size: 10 }, 15)).toContain('Chưa hỗ trợ PDF');
+  });
+  it('accepts PDF (experimental) files', () => {
+    expect(validateImportFile({ name: 'De-cuong.PDF', size: 5000 }, 15)).toBeNull();
+    expect(isPdfFile({ name: 'a.PdF' })).toBe(true);
+    expect(isPdfFile({ name: 'a.docx' })).toBe(false);
   });
   it('rejects other types, temp files, empty and oversized files', () => {
-    expect(validateImportFile({ name: 'a.txt', size: 10 }, 15)).toContain('.docx');
+    expect(validateImportFile({ name: 'a.txt', size: 10 }, 15)).toContain('.docx hoặc PDF');
     expect(validateImportFile({ name: '~$a.docx', size: 10 }, 15)).toContain('file tạm');
     expect(validateImportFile({ name: 'a.docx', size: 0 }, 15)).toContain('rỗng');
     expect(validateImportFile({ name: 'a.docx', size: 16 * 1024 * 1024 }, 15)).toContain('15 MB');

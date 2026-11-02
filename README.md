@@ -8,7 +8,7 @@ Web ôn trắc nghiệm các môn chung đại học (CNXHKH, Triết, KTCT, Tư
 → Luyện tập (chấm ngay) / Thi thử (chấm cuối) → Kết quả → Ôn lại câu sai
 ```
 
-File gốc được **đọc ngay trên trình duyệt** (Web Worker), không tải lên máy chủ.
+File gốc được **đọc ngay trên trình duyệt** (Web Worker), không tải lên máy chủ. Hỗ trợ **.docx** (khuyên dùng) và **PDF có chữ** (thử nghiệm — xem mục 9 trong `PLAN-on-trac-nghiem.md`, "Ghi chú phát sinh" → Import PDF).
 
 - Kế hoạch & ghi chú quyết định: [`PLAN-on-trac-nghiem.md`](./PLAN-on-trac-nghiem.md) (mục "Ghi chú phát sinh" ở cuối).
 - Hướng dẫn cho người dùng cuối: trang `/huong-dan`.
@@ -38,7 +38,8 @@ pnpm dev                     # http://localhost:3000
 | `pnpm test:coverage` | test + độ phủ của parser |
 | `pnpm test:e2e` | Playwright (dùng Edge/Chrome có sẵn; `E2E_BROWSER=chrome` để đổi; `E2E_DEV=1` chạy với `next dev`) |
 | `pnpm fixtures` | sinh lại 18 file `.docx` mẫu + `*.expected.json` vào `fixtures/generated/` |
-| `pnpm parse file.docx [--hint=…] [--questions]` | in tóm tắt + bảng đáp án để debug parser với file thật |
+| `pnpm fixtures:pdf` | sinh lại các file PDF mẫu vào `fixtures/generated-pdf/` (cần font Arial trong `C:/Windows/Fonts`, hoặc đặt `PDF_FONT_DIR`) |
+| `pnpm parse file.docx|file.pdf [--hint=…] [--questions]` | in tóm tắt + bảng đáp án để debug parser với file thật |
 | `pnpm db:generate` | sinh migration từ `src/lib/db/schema.ts` |
 | `pnpm db:migrate` | áp migration (Neon hoặc PGlite) |
 | `pnpm admin:promote <email>` | cấp quyền admin |

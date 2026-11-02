@@ -3,7 +3,7 @@
 //                          [--chapters=auto|perFile|none] [--questions] [--json]
 import fs from 'node:fs';
 import path from 'node:path';
-import { parseDocx } from '../src/lib/parser';
+import { parseDocx, parsePdf } from '../src/lib/parser';
 import type { MarkingHint, ParseOptions } from '../src/lib/parser';
 
 function arg(name: string): string | undefined {
@@ -15,7 +15,7 @@ const flag = (name: string) => process.argv.includes(`--${name}`);
 async function main() {
   const file = process.argv.slice(2).find((a) => !a.startsWith('--'));
   if (!file) {
-    console.error('Cách dùng: pnpm parse <file.docx> [--hint=...] [--chapters=auto|perFile|none] [--questions] [--json]');
+    console.error('Cách dùng: pnpm parse <file.docx|file.pdf> [--hint=...] [--chapters=auto|perFile|none] [--questions] [--json]');
     process.exit(1);
   }
   const buf = fs.readFileSync(file);
@@ -25,7 +25,8 @@ async function main() {
     chapterMode: (arg('chapters') as ParseOptions['chapterMode'] | undefined) ?? 'auto',
   };
   const t0 = performance.now();
-  const result = await parseDocx(new Uint8Array(buf), opts);
+  const isPdf = file.toLowerCase().endsWith('.pdf');
+  const result = isPdf ? await parsePdf(new Uint8Array(buf), opts) : await parseDocx(new Uint8Array(buf), opts);
   const total = Math.round(performance.now() - t0);
 
   if (flag('json')) {

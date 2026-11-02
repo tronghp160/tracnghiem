@@ -3,7 +3,8 @@
 import { useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, FileText, UploadCloud, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { formatBytes } from '@/lib/import/files';
+import { Badge } from '@/components/ui/badge';
+import { formatBytes, isPdfFile } from '@/lib/import/files';
 import { cn } from '@/lib/utils';
 
 export function FileDropzone({
@@ -43,7 +44,9 @@ export function FileDropzone({
         <UploadCloud className="size-10 text-blue-600" aria-hidden />
         <div>
           <p className="text-lg font-semibold">Kéo thả file đề cương vào đây</p>
-          <p className="text-sm text-slate-600">File Word .docx, có thể chọn nhiều file cùng lúc</p>
+          <p className="text-sm text-slate-600">
+            File Word .docx (khuyên dùng) hoặc PDF (thử nghiệm), có thể chọn nhiều file cùng lúc
+          </p>
         </div>
         <Button
           type="button"
@@ -75,7 +78,12 @@ export function FileDropzone({
             <li key={`${f.name}-${f.size}-${i}`} className="flex items-center gap-2 px-3 py-2">
               <FileText className="size-5 shrink-0 text-blue-600" aria-hidden />
               <div className="min-w-0 flex-1">
-                <div className="truncate text-sm font-medium">{f.name}</div>
+                <div className="flex items-center gap-2">
+                  <span className="truncate text-sm font-medium">{f.name}</span>
+                  {isPdfFile(f) ? (
+                    <Badge className="shrink-0 bg-amber-100 text-amber-800 hover:bg-amber-100">Thử nghiệm</Badge>
+                  ) : null}
+                </div>
                 <div className="text-xs text-slate-600">{formatBytes(f.size)}</div>
               </div>
               {files.length > 1 ? (

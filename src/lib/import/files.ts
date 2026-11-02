@@ -14,11 +14,8 @@ export function validateImportFile(file: { name: string; size: number }, maxMb: 
   if (lower.endsWith('.doc')) {
     return `"${file.name}" là file Word cũ (.doc). Hãy mở bằng Word, chọn Lưu thành (Save As) → .docx rồi tải lại.`;
   }
-  if (lower.endsWith('.pdf')) {
-    return 'Chưa hỗ trợ PDF. Mẹo: mở PDF bằng Word (Word tự chuyển) rồi lưu thành .docx, và kiểm tra màu đáp án còn giữ không.';
-  }
-  if (!lower.endsWith('.docx')) {
-    return `"${file.name}" không phải file Word .docx. Hiện chỉ hỗ trợ .docx.`;
+  if (!lower.endsWith('.docx') && !lower.endsWith('.pdf')) {
+    return `"${file.name}" không phải file Word .docx hoặc PDF. Hiện chỉ hỗ trợ .docx và .pdf (thử nghiệm).`;
   }
   if (lower.startsWith('~$')) {
     return `"${file.name}" là file tạm của Word. Hãy chọn file gốc.`;
@@ -28,6 +25,10 @@ export function validateImportFile(file: { name: string; size: number }, maxMb: 
     return `"${file.name}" lớn hơn giới hạn ${maxMb} MB.`;
   }
   return null;
+}
+
+export function isPdfFile(file: { name: string }): boolean {
+  return file.name.toLowerCase().endsWith('.pdf');
 }
 
 export function defaultTitle(files: { name: string }[]): string {

@@ -173,7 +173,7 @@ export interface ParseOptions {
 
 export class ParseError extends Error {
   constructor(
-    public readonly code: 'NOT_DOCX' | 'EMPTY' | 'CORRUPT' | 'TOO_LARGE',
+    public readonly code: 'NOT_DOCX' | 'NOT_PDF' | 'EMPTY' | 'CORRUPT' | 'TOO_LARGE',
     message: string,
   ) {
     super(message);

@@ -1,0 +1,38 @@
+{
+  "totalQuestions": 6,
+  "chapters": [
+    {
+      "title": "Chương 1: Nhập môn chủ nghĩa xã hội khoa học",
+      "numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "correct": [
+        [
+          "B"
+        ],
+        [
+          "C"
+        ],
+        [
+          "D"
+        ],
+        [
+          "A"
+        ],
+        [
+          "B"
+        ],
+        [
+          "C"
+        ]
+      ]
+    }
+  ],
+  "description": "Không tô trong nội dung; đáp án được đánh dấu bằng chú thích Highlight",
+  "markingFeature": "shading"
+}

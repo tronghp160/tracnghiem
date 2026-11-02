@@ -84,9 +84,11 @@ export default function GuidePage() {
             <dd className="text-slate-700">Mở bằng Word → <b>Lưu thành (Save As)</b> → chọn định dạng <b>Word Document (.docx)</b>.</dd>
           </div>
           <div>
-            <dt className="font-medium">File PDF</dt>
+            <dt className="font-medium">File PDF (thử nghiệm)</dt>
             <dd className="text-slate-700">
-              Chưa hỗ trợ trực tiếp vì PDF rất khó giữ màu. Thử mở PDF bằng Word (Word tự chuyển), lưu thành .docx rồi kiểm tra màu đáp án còn giữ không.
+              Đọc được PDF có chữ (xuất từ Word, Google Docs…): ÔnNhanh nhận diện đáp án tô nền, đổi màu chữ, in đậm, gạch chân hoặc được đánh dấu bằng chú thích Highlight.
+              Vì PDF không giữ cấu trúc như Word nên độ chính xác thấp hơn — hãy kiểm tra kỹ ở bước đối chiếu, hoặc dùng bản <b>.docx</b> nếu còn file gốc.
+              PDF dạng <b>ảnh chụp / bản scan</b> và PDF đặt mật khẩu thì chưa đọc được.
             </dd>
           </div>
           <div>

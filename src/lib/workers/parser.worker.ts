@@ -4,8 +4,10 @@ import {
   ParseError,
   mergeResults,
   readDocxLines,
+  readPdfLines,
   reparse,
   textToLines,
+  withPdfWarning,
   type Line,
   type ParseResult,
 } from '@/lib/parser';
@@ -21,6 +23,7 @@ import type {
 interface CachedSource {
   name: string;
   size: number;
+  kind: 'docx' | 'pdf' | 'text';
   lines: Line[];
 }
 
@@ -39,9 +42,8 @@ function parseCached(
   options: WorkerOptions,
   onProgress?: (p: ProgressInfo) => void,
 ): WorkerResponse {
-  const results: { fileName: string; result: ParseResult }[] = cache.map((src, i) => ({
-    fileName: src.name,
-    result: reparse(
+  const results: { fileName: string; result: ParseResult }[] = cache.map((src, i) => {
+    const result = reparse(
       src.lines,
       {
         fileName: src.name,
@@ -51,8 +53,9 @@ function parseCached(
       },
       (stage) =>
         onProgress?.({ fileIndex: i, fileCount: cache.length, fileName: src.name, stage }),
-    ),
-  }));
+    );
+    return { fileName: src.name, result: src.kind === 'pdf' ? withPdfWarning(result) : result };
+  });
 
   const files: ParsedFileInfo[] = cache.map((src, i) => ({
     name: src.name,
@@ -73,13 +76,20 @@ const api: ParserWorkerApi = {
     try {
       cache = [];
       for (const [i, f] of files.entries()) {
-        const lines = await readDocxLines(f.buffer, (stage) =>
-          onProgress({ fileIndex: i, fileCount: files.length, fileName: f.name, stage }),
-        );
+        const isPdf = f.name.toLowerCase().endsWith('.pdf');
+        let lines: Line[];
+        if (isPdf) {
+          onProgress({ fileIndex: i, fileCount: files.length, fileName: f.name, stage: 'format' });
+          lines = (await readPdfLines(f.buffer)).lines;
+        } else {
+          lines = await readDocxLines(f.buffer, (stage) =>
+            onProgress({ fileIndex: i, fileCount: files.length, fileName: f.name, stage }),
+          );
+        }
         if (lines.length === 0) {
           throw new ParseError('EMPTY', `File "${f.name}" không có nội dung văn bản nào để đọc.`);
         }
-        cache.push({ name: f.name, size: f.size, lines });
+        cache.push({ name: f.name, size: f.size, kind: isPdf ? 'pdf' : 'docx', lines });
         await tick(); // let progress messages through
       }
       return parseCached(options, onProgress);
@@ -92,7 +102,7 @@ const api: ParserWorkerApi = {
     try {
       const lines = textToLines(text);
       if (lines.length === 0) throw new ParseError('EMPTY', 'Bạn chưa dán nội dung nào.');
-      cache = [{ name: fileName, size: text.length, lines }];
+      cache = [{ name: fileName, size: text.length, kind: 'text', lines }];
       return parseCached(options);
     } catch (err) {
       return failure(err);
