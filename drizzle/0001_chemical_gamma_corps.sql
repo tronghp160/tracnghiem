@@ -1,0 +1,1 @@
+ALTER TABLE "chapters" ADD COLUMN "detected_from" text DEFAULT 'heading' NOT NULL;

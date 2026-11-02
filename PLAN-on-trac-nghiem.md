@@ -901,14 +901,14 @@ Dùng thư viện `docx` để tạo các file vào `fixtures/generated/`, mỗi
 - **Hoàn thành khi:** tất cả test xanh; `pnpm parse fixtures/generated/13-problems.docx` in đúng các issue kỳ vọng; parse file 1000 câu < 3 giây trên máy dev.
 
 ### Phase 3 — Import wizard
-- [ ] Worker `parser.worker.ts` + comlink + progress callback.
-- [ ] `/import`: FileDropzone (nhiều file, sắp xếp, chọn chế độ chương), tab "Dán văn bản", tên bộ đề, môn học.
-- [ ] Bước đang đọc (progress) + xử lý lỗi (`.doc`, `.pdf`, file hỏng, timeout).
-- [ ] Bước tóm tắt (ParseSummary card, bảng chương, chọn tay cách đánh dấu → reparse).
-- [ ] Server action `createDraftDeck` (+ `appendDraftBatch` khi > 300 câu: tạo deck với lô đầu, gửi các lô sau tuần tự, hiện tiến độ "Đang lưu 300/1200").
-- [ ] Kiểm tra giới hạn (`max_decks_per_user`, `max_questions_per_deck`).
-- [ ] Ghi `import_logs`.
-- [ ] Dashboard hiển thị danh sách bộ đề (thẻ: tên, môn, số câu, trạng thái "Cần kiểm tra"/"Sẵn sàng", tiến độ).
+- [x] Worker `parser.worker.ts` + comlink + progress callback.
+- [x] `/import`: FileDropzone (nhiều file, sắp xếp, chọn chế độ chương), tab "Dán văn bản", tên bộ đề, môn học.
+- [x] Bước đang đọc (progress) + xử lý lỗi (`.doc`, `.pdf`, file hỏng, timeout).
+- [x] Bước tóm tắt (ParseSummary card, bảng chương, chọn tay cách đánh dấu → reparse).
+- [x] Server action `createDraftDeck` (+ `appendDraftBatch` khi > 300 câu: tạo deck với lô đầu, gửi các lô sau tuần tự, hiện tiến độ "Đang lưu 300/1200").
+- [x] Kiểm tra giới hạn (`max_decks_per_user`, `max_questions_per_deck`).
+- [x] Ghi `import_logs`.
+- [x] Dashboard hiển thị danh sách bộ đề (thẻ: tên, môn, số câu, trạng thái "Cần kiểm tra"/"Sẵn sàng", tiến độ).
 - **Hoàn thành khi:** import fixture 01 → thấy tóm tắt đúng → lưu → chuyển tới `/decks/{id}/review` (trang có thể còn placeholder) và DB có đúng dữ liệu.
 
 ### Phase 4 — Màn hình đối chiếu / sửa
@@ -1063,3 +1063,13 @@ _(Claude Code ghi các quyết định/thay đổi so với plan vào đây)_
 - `tsconfig` target nâng lên ES2022 (cần cờ regex `s`/`u`/lookbehind-free). Vitest config đổi thành `vitest.config.mts`.
 - Fixture: `pnpm fixtures` sinh 18 file vào `fixtures/generated/` (đã commit) kèm `*.expected.json`; `fixtures.test.ts` kiểm tra số chương, số câu, số gốc, đáp án, phương pháp đánh dấu, đúng các issue kỳ vọng. Coverage parser: ~97% dòng / 88% nhánh (`pnpm test:coverage`). Parse 1000 câu < 3 giây (test hiệu năng).
 - `pnpm parse <file.docx> [--hint=…] [--chapters=…] [--questions] [--json]` in tóm tắt, bảng đáp án rút gọn và danh sách issue.
+
+### Phase 3
+- **Chia lô khi lưu:** `src/lib/import/batches.ts` chia theo ≤300 câu **và** ≤~3MB JSON mỗi lô. `createDraftDeck` nhận lô đầu (+ danh sách chương), `appendDraftBatch` nối lô sau (chương được nhận diện theo `chapterIndex`, thứ tự câu nối tiếp). Lô cuối gửi `final: true` → server chạy lại `revalidate` cho cả bộ đề (`recomputeDeckIssues`) để lưu `issues` chính xác (không tin client). Nếu một lô lỗi → client gọi `abortDraftDeck` (xoá bộ đề dở, ghi `import_logs.success=false`).
+- Logic nghiệp vụ nằm ở `src/lib/services/deck-service.ts` (test tích hợp bằng PGlite in-memory: `PGLITE_DIR=memory://`), `src/actions/deck.ts` chỉ là lớp mỏng `runAction()` + `getActionUser()` (trả `{ok,error}` thay vì redirect). `ActionError` ở `src/lib/action-error.ts` (không phụ thuộc session để test được).
+- Next.js mặc định giới hạn body Server Action 1MB → đặt `experimental.serverActions.bodySizeLimit: '4mb'` (Vercel giới hạn ~4.5MB).
+- Bảng `chapters` thêm cột `detected_from` (migration 0001) để nhớ chương tự chia theo "số câu reset"; `COUNT_MISMATCH`/`AUTO_CHAPTER` được suy ra lúc đọc thay vì lưu.
+- Worker: `src/lib/workers/parser.worker.ts` (comlink) cache `Line[]` của lần import gần nhất nên đổi cách đánh dấu → `reparse` tức thì; lỗi trả về dạng `{ok:false, code, message}` (không ném qua comlink). `ParserClient` có timeout 60s và tự dựng lại worker.
+- Chế độ chia chương khi nhiều file: "Mỗi file là một chương" (mặc định) hoặc "Tự nhận diện"; thêm `mergeResults(..., 'none')` gộp tất cả vào một chương.
+- E2E: Playwright dùng **Microsoft Edge/Chrome có sẵn trên máy** (`channel: 'msedge'`, đổi bằng `E2E_BROWSER=chrome`) nên không phải tải trình duyệt. `E2E_DEV=1 pnpm test:e2e` chạy với `next dev`; mặc định build + start. DB e2e là PGlite riêng (`.data/pglite-e2e`, reset bởi `e2e/reset-db.mjs` trước khi server chạy). `AUTH_RATE_LIMIT=off` tắt rate limit của Better Auth trong e2e.
+- Mỗi lần `shadcn add` lại thêm gói npm `cn` và import `from "cn"`: sau khi add chạy `sed -i 's#from "cn"#from "@/lib/utils"#' src/components/ui/*.tsx` và `pnpm remove cn`.

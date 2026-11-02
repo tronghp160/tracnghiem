@@ -31,7 +31,10 @@ export function pgliteDir(): string {
 export function getDb(): Db {
   if (cache.db) return cache.db;
   if (isLocalDb()) {
-    fs.mkdirSync(path.dirname(pgliteDir()), { recursive: true });
+    // PGLITE_DIR=memory:// gives a throw-away in-memory database (used by tests)
+    if (!pgliteDir().startsWith('memory://')) {
+      fs.mkdirSync(path.dirname(pgliteDir()), { recursive: true });
+    }
     cache.pglite = new PGlite(pgliteDir());
     cache.db = drizzlePglite(cache.pglite, { schema }) as unknown as Db;
   } else {

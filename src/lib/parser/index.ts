@@ -26,22 +26,34 @@ export { countIssues, issueTotals, revalidate } from './validate';
 const LEGACY_WARNING =
   'File có vẻ dùng font cũ (TCVN3/VNI), chữ có thể bị lỗi. Hãy mở file trong Word, dùng Unikey → Công cụ chuyển mã sang Unicode rồi import lại.';
 
+/** Pipeline stages reported to the UI (the worker maps them to Vietnamese status text). */
+export type ParseStage = 'unzip' | 'format' | 'structure' | 'detect' | 'validate';
+export type StageCallback = (stage: ParseStage) => void;
+
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 
 /** Reads a .docx into formatted lines (the expensive, format-aware step; cache the result for `reparse`). */
-export async function readDocxLines(file: ArrayBuffer | Uint8Array): Promise<Line[]> {
+export async function readDocxLines(
+  file: ArrayBuffer | Uint8Array,
+  onStage?: StageCallback,
+): Promise<Line[]> {
+  onStage?.('unzip');
   const parts = await unzipDocx(file);
+  onStage?.('format');
   const styles = new StyleResolver(parts.stylesXml);
   const numbering = new NumberingEngine(parts.numberingXml);
   return extractLines(parts.documentXml, styles, numbering);
 }
 
 /** Runs structure detection, answer detection and validation on already-extracted lines. */
-export function reparse(lines: Line[], opts: ParseOptions): ParseResult {
+export function reparse(lines: Line[], opts: ParseOptions, onStage?: StageCallback): ParseResult {
   const t0 = now();
+  onStage?.('structure');
   const structure = buildStructure(lines, opts);
   const lookup = buildKeyLookup(structure.chapters, structure.keyBlocks);
+  onStage?.('detect');
   const detected = detectAnswers(structure.chapters, lines, opts.markingHint ?? 'auto', lookup);
+  onStage?.('validate');
   const chapters = revalidate(detected.chapters);
 
   const warnings: string[] = [];
@@ -73,19 +85,23 @@ export function reparse(lines: Line[], opts: ParseOptions): ParseResult {
   return result;
 }
 
-export async function parseDocx(file: ArrayBuffer | Uint8Array, opts: ParseOptions): Promise<ParseResult> {
+export async function parseDocx(
+  file: ArrayBuffer | Uint8Array,
+  opts: ParseOptions,
+  onStage?: StageCallback,
+): Promise<ParseResult> {
   const t0 = now();
-  const lines = await readDocxLines(file);
+  const lines = await readDocxLines(file, onStage);
   if (lines.length === 0) {
     throw new ParseError('EMPTY', 'File không có nội dung văn bản nào để đọc.');
   }
-  const result = reparse(lines, opts);
+  const result = reparse(lines, opts, onStage);
   result.summary.durationMs = Math.round(now() - t0);
   return result;
 }
 
-/** Plain text (pasted): no formatting, so only `*` markers, "Đáp án: B" lines and answer keys work. */
-export function parsePlainText(text: string, opts: ParseOptions): ParseResult {
+/** Turns pasted text into Lines (no formatting information). */
+export function textToLines(text: string): Line[] {
   const lines: Line[] = [];
   let blank = false;
   for (const raw of text.replace(/\r\n?/g, '\n').split('\n')) {
@@ -102,7 +118,12 @@ export function parsePlainText(text: string, opts: ParseOptions): ParseResult {
     });
     blank = false;
   }
-  return reparse(lines, opts);
+  return lines;
+}
+
+/** Plain text (pasted): no formatting, so only `*` markers, "Đáp án: B" lines and answer keys work. */
+export function parsePlainText(text: string, opts: ParseOptions): ParseResult {
+  return reparse(textToLines(text), opts);
 }
 
 /** Merges the results of several files (one chapter per file, or the chapters detected in each file). */
@@ -116,6 +137,7 @@ export function mergeResults(
   const markingStats: Record<string, number> = {};
   let orphanLines = 0;
   const orphans: { index: number; text: string }[] = [];
+  const noneQuestions: ParsedChapter['questions'] = [];
   const fileTitle = (n: string) => n.replace(/\.[^.]+$/, '');
 
   for (const { fileName, result } of results) {
@@ -125,7 +147,9 @@ export function mergeResults(
     for (const [k, n] of Object.entries(result.summary.markingStats ?? {})) {
       markingStats[k] = (markingStats[k] ?? 0) + n;
     }
-    if (chapterMode === 'perFile') {
+    if (chapterMode === 'none') {
+      noneQuestions.push(...result.chapters.flatMap((c) => c.questions));
+    } else if (chapterMode === 'perFile') {
       const all = result.chapters.flatMap((c) => c.questions);
       if (all.length === 0) continue;
       chapters.push({
@@ -139,6 +163,18 @@ export function mergeResults(
     } else {
       chapters.push(...result.chapters);
     }
+  }
+  if (chapterMode === 'none' && noneQuestions.length > 0) {
+    chapters = [
+      {
+        tempId: 'all',
+        title: 'Tất cả câu hỏi',
+        detectedFrom: 'none',
+        expectedCount: null,
+        questions: noneQuestions,
+        issues: [],
+      },
+    ];
   }
   chapters = revalidate(chapters);
 

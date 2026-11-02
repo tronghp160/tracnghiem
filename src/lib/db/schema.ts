@@ -86,6 +86,7 @@ export const chapters = pgTable(
     orderIndex: integer('order_index').notNull(),
     verified: boolean('verified').notNull().default(false),
     expectedCount: integer('expected_count'),
+    detectedFrom: text('detected_from').notNull().default('heading'),
     createdAt: createdAt(),
   },
   (t) => [index('chapters_deck_idx').on(t.deckId, t.orderIndex)],

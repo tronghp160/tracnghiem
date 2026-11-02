@@ -33,6 +33,8 @@ function createAuth() {
       : {},
     // Better Auth enables its built-in rate limiter in production; tighten the credential endpoints.
     rateLimit: {
+      // default: on in production only. AUTH_RATE_LIMIT=off disables it (used by e2e tests).
+      enabled: process.env.AUTH_RATE_LIMIT === 'off' ? false : undefined,
       window: 60,
       max: 100,
       customRules: {
