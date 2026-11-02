@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ShieldCheck } from 'lucide-react';
+import { AdminNav } from '@/components/admin/admin-nav';
 import { requireAdmin } from '@/lib/session';
 
 export const dynamic = 'force-dynamic';
@@ -21,7 +22,14 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-6">{children}</main>
+      <div className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-5 lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-6">
+        <aside className="mb-4 lg:mb-0">
+          <div className="lg:sticky lg:top-4">
+            <AdminNav />
+          </div>
+        </aside>
+        <main className="min-w-0 space-y-4">{children}</main>
+      </div>
     </div>
   );
 }

@@ -942,13 +942,13 @@ Dùng thư viện `docx` để tạo các file vào `fixtures/generated/`, mỗi
 - **Hoàn thành khi:** số liệu tiến độ khớp với số phiên đã làm; sửa nhanh đáp án từ màn làm bài cập nhật đúng.
 
 ### Phase 7 — Admin
-- [ ] Layout admin + guard.
-- [ ] Tổng quan (số liệu + biểu đồ 14 ngày).
-- [ ] Người dùng (tìm kiếm, phân trang, đổi role, khoá/mở, reset mật khẩu, xoá) — có bảo vệ "admin cuối cùng".
-- [ ] Bộ đề (danh sách, xem read-only, xem parseSummary, xoá).
-- [ ] Báo lỗi (danh sách, xử lý).
-- [ ] Nhật ký import (lọc thất bại/nhiều lỗi).
-- [ ] Cài đặt hệ thống.
+- [x] Layout admin + guard.
+- [x] Tổng quan (số liệu + biểu đồ 14 ngày).
+- [x] Người dùng (tìm kiếm, phân trang, đổi role, khoá/mở, reset mật khẩu, xoá) — có bảo vệ "admin cuối cùng".
+- [x] Bộ đề (danh sách, xem read-only, xem parseSummary, xoá).
+- [x] Báo lỗi (danh sách, xử lý).
+- [x] Nhật ký import (lọc thất bại/nhiều lỗi).
+- [x] Cài đặt hệ thống.
 - **Hoàn thành khi:** mọi hành động admin chạy và bị chặn với user thường (test bằng gọi server action trực tiếp khi không phải admin → lỗi).
 
 ### Phase 8 — Hoàn thiện & Deploy
@@ -1098,3 +1098,11 @@ _(Claude Code ghi các quyết định/thay đổi so với plan vào đây)_
 - **Báo lỗi (đề public)**: `createReport` chỉ nhận cho bộ đề `visibility='public'` của người khác (hiện chưa có UI đặt public → phase 9); chủ đề gọi sẽ bị từ chối và được hướng dẫn sửa trực tiếp. Chủ đề xem/xử lý ở `/reports` (menu tài khoản → "Báo lỗi nhận được"); admin xử lý ở Phase 7.
 - Trang `/settings`: đổi tên hiển thị (`authClient.updateUser`) và đổi mật khẩu (`authClient.changePassword`, `revokeOtherSessions: true`), lỗi tiếng Việt.
 - Tiến độ theo chương hiển thị ở trang bộ đề (thẻ chương) và tiến độ tổng ở dashboard (thẻ bộ đề).
+
+### Phase 7
+- Quản trị thao tác user bằng **DB trực tiếp** (cùng hiệu quả với API plugin admin nhưng test được không cần session): đổi role, khoá (đặt `banned` + **xoá mọi session** của user), mở khoá, đặt lại mật khẩu (băm bằng `hashPassword` của `better-auth/crypto`, tạo mật khẩu tạm 12 ký tự hiển thị **một lần**, thu hồi session), xoá tài khoản (phải gõ lại email, cascade toàn bộ dữ liệu). Bảo vệ: không tự khoá/xoá mình, **không hạ quyền / khoá / xoá admin cuối cùng**.
+- Mọi server action admin (`src/actions/admin.ts`) bắt đầu bằng `getActionAdmin()` → user thường nhận `{ok:false, error:'Bạn không có quyền…'}`, chưa đăng nhập nhận lỗi phiên; có test gọi trực tiếp từng action (`src/actions/admin.test.ts`) và e2e (khoá user → bị đăng xuất / không đăng nhập được). Mỗi thao tác ghi một dòng JSON `event:'admin'` ra log server.
+- Biểu đồ phiên học 14 ngày: cột bằng CSS (không dùng recharts cho nhẹ) + bảng số liệu dự phòng (`<details>`), có `role="img"` + aria-label.
+- "Nhiều lỗi (>10% câu)" trong nhật ký import tính từ `stats.issueCounts` đã lưu (NO_ANSWER, MULTIPLE_ANSWERS, TOO_FEW_OPTIONS, DUPLICATE_OPTION_LETTER, EMPTY_STEM, ANSWER_KEY_CONFLICT).
+- Admin sửa đáp án câu của người khác (`quickFixAnswer(..., {asAdmin:true})`) → chấm lại các câu trả lời của **mọi** người đã làm câu đó. `regradeQuestion` giờ không còn nhận `userId`.
+- Subquery tương quan trong `sql` template của drizzle phải viết cột có tiền tố bảng (drizzle bỏ tiền tố khi select một bảng) — đã gặp lỗi `owner_id = id` và sửa.

@@ -39,7 +39,7 @@ async function loadQuestion(questionId: string) {
  * Re-grades every finished (or practice) answer the user gave to a question after its answer key changed,
  * then rebuilds the aggregated stats of that question and the score of the affected sessions.
  */
-export async function regradeQuestion(userId: string, questionId: string, correctKeys: string[]) {
+export async function regradeQuestion(questionId: string, correctKeys: string[]) {
   await db.transaction(async (tx) => {
     const keys = sql`array[${sql.join(correctKeys.map((k) => sql`${k}`), sql`, `)}]::text[]`;
     await tx.execute(sql`
@@ -47,7 +47,6 @@ export async function regradeQuestion(userId: string, questionId: string, correc
       set is_correct = (sa.chosen_key = any(${keys}))
       from ${studySessions} as s
       where sa.session_id = s.id
-        and s.user_id = ${userId}
         and sa.question_id = ${questionId}::uuid
         and sa.chosen_key is not null
         and (s.finished_at is not null or s.mode <> 'exam')
@@ -55,35 +54,39 @@ export async function regradeQuestion(userId: string, questionId: string, correc
     await tx.execute(sql`
       update ${studySessions} as s
       set correct_count = (select count(*) from ${sessionAnswers} sa where sa.session_id = s.id and sa.is_correct)
-      where s.user_id = ${userId}
-        and s.finished_at is not null
+      where s.finished_at is not null
         and s.id in (select session_id from ${sessionAnswers} where question_id = ${questionId}::uuid)
     `);
-    const [agg] = (await tx.execute(sql`
-      select count(*)::int as answered,
+    const perUser = (await tx.execute(sql`
+      select s.user_id as user_id, count(*)::int as answered,
              (count(*) filter (where sa.is_correct))::int as correct,
              (array_agg(sa.is_correct order by sa.answered_at desc))[1] as last_result
       from ${sessionAnswers} sa
       join ${studySessions} s on s.id = sa.session_id
-      where s.user_id = ${userId}
-        and sa.question_id = ${questionId}::uuid
+      where sa.question_id = ${questionId}::uuid
         and sa.chosen_key is not null
         and (s.finished_at is not null or s.mode <> 'exam')
-    `)).rows as { answered: number; correct: number; last_result: boolean | null }[];
-    if (agg && agg.answered > 0) {
+      group by s.user_id
+    `)).rows as { user_id: string; answered: number; correct: number; last_result: boolean | null }[];
+    for (const agg of perUser) {
       await tx
         .update(userQuestionStats)
         .set({ timesAnswered: agg.answered, timesCorrect: agg.correct, lastResult: agg.last_result })
-        .where(and(eq(userQuestionStats.userId, userId), eq(userQuestionStats.questionId, questionId)));
+        .where(and(eq(userQuestionStats.userId, agg.user_id), eq(userQuestionStats.questionId, questionId)));
     }
   });
 }
 
 /** Owner fixes the answer key of one question right from the study / results screen. */
-export async function quickFixAnswer(userId: string, questionId: string, rawKeys: unknown) {
+export async function quickFixAnswer(
+  userId: string,
+  questionId: string,
+  rawKeys: unknown,
+  opts: { asAdmin?: boolean } = {},
+) {
   const keys = z.array(letter).min(1, 'Hãy chọn ít nhất một đáp án đúng.').max(8).parse(rawKeys);
   const q = await loadQuestion(questionId);
-  if (q.ownerId !== userId) throw new ActionError('Chỉ chủ bộ đề mới sửa được đáp án.');
+  if (q.ownerId !== userId && !opts.asAdmin) throw new ActionError('Chỉ chủ bộ đề mới sửa được đáp án.');
   const unique = [...new Set(keys)].sort();
   if (!unique.every((k) => q.options.some((o) => o.key === k))) {
     throw new ActionError('Đáp án không nằm trong các phương án của câu này.');
@@ -99,7 +102,7 @@ export async function quickFixAnswer(userId: string, questionId: string, rawKeys
     })
     .where(eq(questions.id, questionId));
   await recomputeDeckIssues(q.deckId);
-  await regradeQuestion(userId, questionId, unique);
+  await regradeQuestion(questionId, unique);
   return { correctKeys: unique };
 }
 
