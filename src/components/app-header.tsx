@@ -9,7 +9,7 @@ export function AppHeader({
   user: { name: string; email: string; isAdmin: boolean };
 }) {
   return (
-    <header className="sticky top-0 z-30 border-b bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b bg-white/95 backdrop-blur print:hidden">
       <div className="mx-auto flex h-14 w-full max-w-[1200px] items-center justify-between gap-2 px-3 sm:px-4">
         <div className="flex items-center gap-1 sm:gap-4">
           <Link

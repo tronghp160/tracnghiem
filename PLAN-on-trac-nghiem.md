@@ -912,18 +912,18 @@ Dùng thư viện `docx` để tạo các file vào `fixtures/generated/`, mỗi
 - **Hoàn thành khi:** import fixture 01 → thấy tóm tắt đúng → lưu → chuyển tới `/decks/{id}/review` (trang có thể còn placeholder) và DB có đúng dữ liệu.
 
 ### Phase 4 — Màn hình đối chiếu / sửa
-- [ ] Load deck draft (server component) → truyền vào client store zustand.
-- [ ] ChapterSidebar (desktop) / ChapterPicker (mobile) với số câu, khoảng số, badge lỗi, tick đã kiểm tra.
-- [ ] IssueFilter + tìm kiếm + nhảy tới số câu.
-- [ ] QuestionCard: chọn đáp án 1 chạm, toast hoàn tác, badge độ tin cậy, lý do nhận diện, danh sách issue, "Xem đoạn gốc" (SourcePreview render định dạng), chế độ sửa.
-- [ ] Menu thao tác câu (chuyển chương, tách, gộp, thêm/xoá phương án, bỏ qua, xoá, đổi số gốc).
-- [ ] Thao tác chương (đổi tên, gộp, tách tại câu, thêm, sắp xếp kéo thả — dùng `@dnd-kit`, xoá).
-- [ ] Chuyển hàng loạt theo khoảng số câu / chọn nhiều.
-- [ ] Chế độ "Bảng đáp án rút gọn" và "Danh sách gọn". Trang `/decks/[id]/answer-sheet` in được (CSS print).
-- [ ] Undo stack 20 bước.
-- [ ] Autosave patch (debounce) + chỉ báo trạng thái lưu; `saveReviewPatch` revalidate phía server.
-- [ ] "Hoàn tất kiểm tra" + dialog xử lý lỗi còn lại + `finalizeDeck`.
-- [ ] Virtualize danh sách khi > 200 câu (`@tanstack/react-virtual`) để mượt.
+- [x] Load deck draft (server component) → truyền vào client store zustand.
+- [x] ChapterSidebar (desktop) / ChapterPicker (mobile) với số câu, khoảng số, badge lỗi, tick đã kiểm tra.
+- [x] IssueFilter + tìm kiếm + nhảy tới số câu.
+- [x] QuestionCard: chọn đáp án 1 chạm, toast hoàn tác, badge độ tin cậy, lý do nhận diện, danh sách issue, "Xem đoạn gốc" (SourcePreview render định dạng), chế độ sửa.
+- [x] Menu thao tác câu (chuyển chương, tách, gộp, thêm/xoá phương án, bỏ qua, xoá, đổi số gốc).
+- [x] Thao tác chương (đổi tên, gộp, tách tại câu, thêm, sắp xếp kéo thả — dùng `@dnd-kit`, xoá).
+- [x] Chuyển hàng loạt theo khoảng số câu / chọn nhiều.
+- [x] Chế độ "Bảng đáp án rút gọn" và "Danh sách gọn". Trang `/decks/[id]/answer-sheet` in được (CSS print).
+- [x] Undo stack 20 bước.
+- [x] Autosave patch (debounce) + chỉ báo trạng thái lưu; `saveReviewPatch` revalidate phía server.
+- [x] "Hoàn tất kiểm tra" + dialog xử lý lỗi còn lại + `finalizeDeck`.
+- [x] Virtualize danh sách khi > 200 câu (`@tanstack/react-virtual`) để mượt.
 - **Hoàn thành khi:** với fixture 13: thấy đủ lỗi, sửa từng lỗi bằng UI, reload trang thấy thay đổi còn nguyên, hoàn tất được; với fixture 11: tách/đổi tên chương đúng; thao tác mượt trên mobile 375px.
 
 ### Phase 5 — Học & Thi
@@ -1073,3 +1073,12 @@ _(Claude Code ghi các quyết định/thay đổi so với plan vào đây)_
 - Chế độ chia chương khi nhiều file: "Mỗi file là một chương" (mặc định) hoặc "Tự nhận diện"; thêm `mergeResults(..., 'none')` gộp tất cả vào một chương.
 - E2E: Playwright dùng **Microsoft Edge/Chrome có sẵn trên máy** (`channel: 'msedge'`, đổi bằng `E2E_BROWSER=chrome`) nên không phải tải trình duyệt. `E2E_DEV=1 pnpm test:e2e` chạy với `next dev`; mặc định build + start. DB e2e là PGlite riêng (`.data/pglite-e2e`, reset bởi `e2e/reset-db.mjs` trước khi server chạy). `AUTH_RATE_LIMIT=off` tắt rate limit của Better Auth trong e2e.
 - Mỗi lần `shadcn add` lại thêm gói npm `cn` và import `from "cn"`: sau khi add chạy `sed -i 's#from "cn"#from "@/lib/utils"#' src/components/ui/*.tsx` và `pnpm remove cn`.
+
+### Phase 4
+- **Mô hình dữ liệu thuần** ở `src/lib/review/model.ts` (reducers bất biến: đổi đáp án, sửa, tách/gộp câu, chuyển chương, thao tác chương, `validateReview`, `diffPatch`) + 25 test. Store zustand (`components/review/review-store.tsx`) giữ `data` (hiện tại), `saved` (bản đã đồng bộ server) và `undoStack` (20 snapshot). **Autosave không theo dõi "dirty set"**: mỗi lần lưu tính `diffPatch(saved, data)` → chỉ gửi field thay đổi (câu mới gửi đủ + `source`); Hoàn tác = khôi phục snapshot, diff tự suy ra thay đổi cần gửi. `saveReviewPatch` ở server chạy trong transaction rồi `recomputeDeckIssues` (không tin issues của client). Patch chỉ đổi thứ tự/chương dùng 1 câu `UPDATE … FROM (VALUES …)`.
+- Câu mới/chương mới do client sinh UUID (`crypto.randomUUID()`), server nhận làm id.
+- "Tách thành 2 câu": chọn phương án mà câu 2 bắt đầu + nhập nội dung câu 2 (có thể để trống rồi sửa). "Thêm/Xoá phương án" nằm trong menu ⋮ và form sửa; sau khi sửa, **nhãn A/B/C… được gán lại theo vị trí** (sửa luôn lỗi trùng/thiếu chữ) và đáp án đi theo phương án.
+- Lọc/tìm kiếm áp dụng trên **tất cả chương** (hiện kèm tên chương); không lọc thì chỉ hiện chương đang chọn. Danh sách > 150 câu dùng `@tanstack/react-virtual` (`useWindowVirtualizer`); đã test e2e với 700 câu (3 lô).
+- `questionCount` của deck = số câu **chưa bị bỏ qua** (cập nhật mỗi lần lưu patch / finalize). `finalizeDeck` chặn nếu còn câu lỗi, trừ khi `excludeErrored` (đặt `excluded=true` cho các câu lỗi).
+- Trang `/decks/[id]/answer-sheet` (in được, ẩn header khi in) và trang `/decks/[id]` tối thiểu đã có; trang bộ đề đầy đủ làm ở Phase 5.
+- Mobile: thanh trên của màn đối chiếu chỉ `sticky` từ màn hình `sm` trở lên để không chiếm chỗ trên điện thoại.
