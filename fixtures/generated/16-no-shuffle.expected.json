@@ -1,0 +1,51 @@
+{
+  "totalQuestions": 8,
+  "chapters": [
+    {
+      "title": "Chương 1: Nhập môn chủ nghĩa xã hội khoa học",
+      "numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "correct": [
+        [
+          "B"
+        ],
+        [
+          "C"
+        ],
+        [
+          "D"
+        ],
+        [
+          "A"
+        ],
+        [
+          "D"
+        ],
+        [
+          "C"
+        ],
+        [
+          "D"
+        ],
+        [
+          "A"
+        ]
+      ]
+    }
+  ],
+  "description": "Có phương án \"Cả A và B\", \"Tất cả các đáp án trên\" → không trộn",
+  "markingFeature": "highlight",
+  "noShuffleNumbers": [
+    2,
+    5,
+    7
+  ]
+}

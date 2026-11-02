@@ -1,0 +1,113 @@
+{
+  "description": "Câu không đáp án (3), 2 đáp án (5), thiếu phương án C (7), nhảy số 12→14, câu trùng (16)",
+  "totalQuestions": 16,
+  "chapters": [
+    {
+      "title": "Chương 1: Câu hỏi có vấn đề",
+      "numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        14,
+        15,
+        16,
+        17
+      ],
+      "correct": [
+        [
+          "B"
+        ],
+        [
+          "C"
+        ],
+        [],
+        [
+          "A"
+        ],
+        [],
+        [
+          "C"
+        ],
+        [
+          "A"
+        ],
+        [
+          "A"
+        ],
+        [
+          "B"
+        ],
+        [
+          "C"
+        ],
+        [
+          "D"
+        ],
+        [
+          "A"
+        ],
+        [
+          "C"
+        ],
+        [
+          "D"
+        ],
+        [
+          "C"
+        ],
+        [
+          "B"
+        ]
+      ]
+    }
+  ],
+  "issues": [
+    {
+      "chapter": 0,
+      "number": 3,
+      "codes": [
+        "NO_ANSWER"
+      ]
+    },
+    {
+      "chapter": 0,
+      "number": 5,
+      "codes": [
+        "MULTIPLE_ANSWERS",
+        "NO_ANSWER"
+      ]
+    },
+    {
+      "chapter": 0,
+      "number": 7,
+      "codes": [
+        "MISSING_OPTION_LETTER",
+        "UNUSUAL_OPTION_COUNT"
+      ]
+    },
+    {
+      "chapter": 0,
+      "number": 14,
+      "codes": [
+        "NUMBER_GAP"
+      ]
+    },
+    {
+      "chapter": 0,
+      "number": 16,
+      "codes": [
+        "DUPLICATE_QUESTION"
+      ]
+    }
+  ],
+  "allowWarnings": true
+}

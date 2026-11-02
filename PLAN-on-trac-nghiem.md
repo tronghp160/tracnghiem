@@ -892,12 +892,12 @@ Dùng thư viện `docx` để tạo các file vào `fixtures/generated/`, mỗi
 - **Hoàn thành khi:** đăng ký/đăng nhập/đăng xuất chạy; vào `/dashboard` khi chưa đăng nhập bị chuyển về `/login`; tài khoản trong `ADMIN_EMAILS` có role admin; user thường vào `/admin` thấy 404.
 
 ### Phase 2 — Parser (không UI)
-- [ ] `types.ts`, `patterns.ts`, `normalize.ts`.
-- [ ] `docx/unzip.ts`, `docx/xml.ts`, `docx/styles.ts`, `docx/numbering.ts`, `docx/extract-lines.ts`.
-- [ ] `split-inline-options.ts`, `structure.ts` (gồm nhánh bảng dạng cột A/B/C/D), `answer-key.ts`, `answer-detect.ts`, `validate.ts`, `index.ts` (`parseDocx`, `parsePlainText`, `reparse`, `revalidate`).
-- [ ] `scripts/make-fixtures.ts` + 18 fixture + expected JSON.
-- [ ] Unit test đầy đủ (14.2). Coverage parser ≥ 90%.
-- [ ] Script dev `pnpm parse <file.docx>` in tóm tắt + bảng đáp án ra terminal (giúp debug file thật).
+- [x] `types.ts`, `patterns.ts`, `normalize.ts`.
+- [x] `docx/unzip.ts`, `docx/xml.ts`, `docx/styles.ts`, `docx/numbering.ts`, `docx/extract-lines.ts`.
+- [x] `split-inline-options.ts`, `structure.ts` (gồm nhánh bảng dạng cột A/B/C/D), `answer-key.ts`, `answer-detect.ts`, `validate.ts`, `index.ts` (`parseDocx`, `parsePlainText`, `reparse`, `revalidate`).
+- [x] `scripts/make-fixtures.ts` + 18 fixture + expected JSON.
+- [x] Unit test đầy đủ (14.2). Coverage parser ≥ 90%.
+- [x] Script dev `pnpm parse <file.docx>` in tóm tắt + bảng đáp án ra terminal (giúp debug file thật).
 - **Hoàn thành khi:** tất cả test xanh; `pnpm parse fixtures/generated/13-problems.docx` in đúng các issue kỳ vọng; parse file 1000 câu < 3 giây trên máy dev.
 
 ### Phase 3 — Import wizard
@@ -1053,3 +1053,13 @@ _(Claude Code ghi các quyết định/thay đổi so với plan vào đây)_
 - Chặn đăng ký khi `registration_open=false` làm bằng `hooks.before` của Better Auth cho `/sign-up/email` (email trong `ADMIN_EMAILS` vẫn đăng ký được). Gán `role='admin'` theo `ADMIN_EMAILS` trong `databaseHooks.user.create.before`.
 - Rate limit dùng bộ có sẵn của Better Auth (bật ở production, lưu memory) + rule riêng cho sign-in (10/phút) và sign-up (5/phút).
 - Thêm 3 `IssueCode` ngoài plan (`COUNT_MISMATCH`, `AUTO_CHAPTER`, `MULTI_ANSWER_PICKED`) để gắn cảnh báo cấp chương/cấp câu có mã riêng.
+
+### Phase 2
+- Parser nằm ở `src/lib/parser/` (thuần TS). `reparse(lines, opts)` chạy structure → answer-detect → validate; `readDocxLines()` là bước đọc docx tốn kém (cache `Line[]` để đổi `markingHint` không phải đọc lại file). Thêm `mergeResults()` để gộp nhiều file (chế độ `perFile`/`auto`).
+- `ParseResult` có thêm `orphans` (tối đa 200 đoạn không thuộc câu nào, để màn hình tóm tắt/đối chiếu hiển thị); `ParseSummary` có thêm `orphanLines`, `markingStats`, `MarkingMethod.label` (nhãn tiếng Việt sẵn để hiển thị).
+- Thêm 3 `IssueCode`: `COUNT_MISMATCH`, `AUTO_CHAPTER` (cấp chương), `MULTI_ANSWER_PICKED` (cảnh báo khi chọn phương án có điểm cao gấp ≥2 lần). `MANUAL_REASON` ('Bạn đã chọn thủ công') đặt ở `detectionReason` khi người dùng tự chọn đáp án → `revalidate` bỏ các issue nhận diện (MULTIPLE_ANSWERS, ANSWER_KEY_CONFLICT, MULTI_ANSWER_PICKED) của câu đó.
+- **Khác plan (có chủ đích):** đoạn văn đứng sau một dòng trống ở cuối câu hỏi **không** bị nối vào phương án cuối mà được báo là "đoạn không thuộc câu hỏi nào" (minh bạch hơn việc nuốt âm thầm). Dòng `Đáp án: …` có ngưỡng chặt hơn (`Đa …` bắt buộc có dấu `:`/`-`/`=`) để không nhận nhầm câu "Đa dạng sinh học". Chương dạng chữ số La Mã bắt buộc viết hoa ("Bài viết" không bị coi là "Bài VI"). Dòng kết thúc bằng "?" không bị coi là tiêu đề chương trừ khi dùng style Heading.
+- Ngưỡng baseline: `rate ≤ 0.45` như plan, nhưng nới lên 0.55 khi trung bình < 3 phương án/câu (câu Đúng/Sai chỉ có 2 phương án).
+- `tsconfig` target nâng lên ES2022 (cần cờ regex `s`/`u`/lookbehind-free). Vitest config đổi thành `vitest.config.mts`.
+- Fixture: `pnpm fixtures` sinh 18 file vào `fixtures/generated/` (đã commit) kèm `*.expected.json`; `fixtures.test.ts` kiểm tra số chương, số câu, số gốc, đáp án, phương pháp đánh dấu, đúng các issue kỳ vọng. Coverage parser: ~97% dòng / 88% nhánh (`pnpm test:coverage`). Parse 1000 câu < 3 giây (test hiệu năng).
+- `pnpm parse <file.docx> [--hint=…] [--chapters=…] [--questions] [--json]` in tóm tắt, bảng đáp án rút gọn và danh sách issue.

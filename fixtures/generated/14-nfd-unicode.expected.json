@@ -1,0 +1,57 @@
+{
+  "totalQuestions": 10,
+  "chapters": [
+    {
+      "title": "Chương 1: Văn bản dạng NFD",
+      "numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "correct": [
+        [
+          "B"
+        ],
+        [
+          "C"
+        ],
+        [
+          "D"
+        ],
+        [
+          "A"
+        ],
+        [
+          "B"
+        ],
+        [
+          "C"
+        ],
+        [
+          "D"
+        ],
+        [
+          "A"
+        ],
+        [
+          "B"
+        ],
+        [
+          "C"
+        ]
+      ]
+    }
+  ],
+  "description": "Văn bản tiếng Việt ở dạng NFD (dấu tách rời) phải được chuẩn hoá về NFC",
+  "markingFeature": "highlight",
+  "checks": {
+    "nfc": true
+  }
+}

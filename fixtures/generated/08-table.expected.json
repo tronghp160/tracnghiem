@@ -1,0 +1,77 @@
+{
+  "totalQuestions": 14,
+  "chapters": [
+    {
+      "title": "Chương 1: Nhập môn chủ nghĩa xã hội khoa học",
+      "numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "correct": [
+        [
+          "B"
+        ],
+        [
+          "C"
+        ],
+        [
+          "D"
+        ],
+        [
+          "A"
+        ],
+        [
+          "B"
+        ],
+        [
+          "C"
+        ],
+        [
+          "D"
+        ],
+        [
+          "A"
+        ]
+      ]
+    },
+    {
+      "title": "Chương 2: Sứ mệnh lịch sử của giai cấp công nhân",
+      "numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "correct": [
+        [
+          "B"
+        ],
+        [
+          "C"
+        ],
+        [
+          "D"
+        ],
+        [
+          "A"
+        ],
+        [
+          "B"
+        ],
+        [
+          "C"
+        ]
+      ]
+    }
+  ],
+  "description": "Bảng STT | Câu hỏi | A | B | C | D, ô đáp án tô nền",
+  "markingFeature": "cellShading"
+}

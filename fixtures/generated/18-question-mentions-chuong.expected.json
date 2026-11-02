@@ -1,0 +1,53 @@
+{
+  "totalQuestions": 8,
+  "chapters": [
+    {
+      "title": "Chương 1: Hiến pháp và pháp luật",
+      "numbers": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "correct": [
+        [
+          "B"
+        ],
+        [
+          "C"
+        ],
+        [
+          "D"
+        ],
+        [
+          "A"
+        ]
+      ]
+    },
+    {
+      "title": "Chương 2: Bộ máy nhà nước",
+      "numbers": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "correct": [
+        [
+          "B"
+        ],
+        [
+          "C"
+        ],
+        [
+          "D"
+        ],
+        [
+          "A"
+        ]
+      ]
+    }
+  ],
+  "description": "Câu hỏi nhắc đến \"Chương 2/3\" không được tách thành chương mới",
+  "markingFeature": "highlight"
+}

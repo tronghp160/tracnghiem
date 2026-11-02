@@ -152,11 +152,15 @@ export interface ParseSummary {
   durationMs: number;
   warnings: string[]; // file-level warnings
   orphanLines?: number;
+  /** number of questions per deciding marking feature (internal, used when merging files) */
+  markingStats?: Record<string, number>;
 }
 
 export interface ParseResult {
   chapters: ParsedChapter[];
   summary: ParseSummary;
+  /** Paragraphs that could not be assigned to any question (first 200). */
+  orphans?: { index: number; text: string }[];
 }
 
 export type MarkingHint = MarkFeature | 'answerLine' | 'auto';
