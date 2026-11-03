@@ -398,11 +398,11 @@ Tất cả: validate zod, `requireUser()`, kiểm tra session thuộc user, tr�
 - **Xong khi:** người dùng duyệt audit.
 
 ### R1 — Nền tảng giao diện LMS
-- [ ] `src/styles/lms.css`: tokens mục 4.2 trong `.lms`, ghi đè biến shadcn trong `.lms`. Import trong layout khu vực làm bài.
-- [ ] Font Noto Sans (`next/font/google`, subset vietnamese, weight 400/500/600/700, `variable: '--font-lms'`).
-- [ ] `src/components/lms/`: `LmsHeader`, `Breadcrumb`, `Block`, `LmsButton`, `LmsTable` (mục 4.4).
-- [ ] Bổ sung chuỗi giao diện mục 3.0 vào file chuỗi tiếng Việt hiện có (nếu chưa có thì tạo `src/lib/i18n/vi.ts`).
-- [ ] Trang demo tạm `/dev/lms` (chỉ hiện khi `NODE_ENV=development`) bày các component để chụp so sánh; xoá ở R7.
+- [x] `src/styles/lms.css`: tokens mục 4.2 trong `.lms`, ghi đè biến shadcn trong `.lms`. Import trong layout khu vực làm bài.
+- [x] Font Noto Sans (`next/font/google`, subset vietnamese, weight 400/500/600/700, `variable: '--font-lms'`).
+- [x] `src/components/lms/`: `LmsHeader`, `Breadcrumb`, `Block`, `LmsButton`, `LmsTable` (mục 4.4).
+- [x] Bổ sung chuỗi giao diện mục 3.0 vào file chuỗi tiếng Việt hiện có (nếu chưa có thì tạo `src/lib/i18n/vi.ts`).
+- [x] Trang demo tạm `/dev/lms` (chỉ hiện khi `NODE_ENV=development`) bày các component để chụp so sánh; xoá ở R7.
 - **Xong khi:** screenshot `/dev/lms` đúng màu/chữ; các trang cũ không đổi gì (chụp dashboard so với "trước").
 
 ### R2 — Dữ liệu & logic
@@ -639,7 +639,13 @@ nửa dưới ô: xanh = đúng, đỏ = sai, xám = đã trả lời chưa ki�
   - Đã kiểm tra test suites: `pnpm test` (358/358 passed), `pnpm typecheck` (0 errors), `pnpm lint` (0 errors).
   - Đã chạy dev app, đăng nhập tài khoản test, import dữ liệu và chụp 8 ảnh baseline màn hình cũ (desktop 1280x800 & mobile 375x812) lưu tại `docs/screenshots/baseline/`.
   - Đã khảo sát 9 tiêu chí từ code thật và lập báo cáo chi tiết `docs/lms-ui-audit.md`.
-  - Việc còn lại: Chờ người dùng duyệt audit để tiến hành Bước R1.
+- **2026-11-03 · Bước R1**:
+  - Đã tạo `src/styles/lms.css` định nghĩa toàn bộ design tokens mục 4.2 và override biến shadcn gói trong class `.lms`.
+  - Đã cấu hình font `Noto_Sans` (biến `--font-lms`) trong `src/app/layout.tsx`.
+  - Đã tạo từ điển chuỗi giao diện chuẩn LMS `src/lib/i18n/vi.ts` kèm unit test `src/lib/i18n/vi.test.ts`.
+  - Đã xây dựng 5 component LMS dùng chung: `Block`, `LmsButton`, `Breadcrumb`, `LmsTable`, `LmsHeader`.
+  - Đã tạo trang demo tạm `/dev/lms` và chụp ảnh màn hình so sánh (1280x800 & 375x812), kiểm tra xác nhận giao diện cũ (login/dashboard) không bị đổi style ngoài ý muốn.
+  - Bộ test: 28/28 test files passed (364 tests), lint clean, typecheck clean, build clean.
 
 ## Ghi chú phát sinh
 - Đã phát hiện trong `StudyClient` hiện tại chưa dùng Zustand store mà đang dùng React `useState` cục bộ cùng class `AnswerQueue` lưu vào `localStorage`. Khi sang các bước tiếp theo, có thể xây dựng Zustand store riêng cho màn LMS hoặc tích hợp mượt mà với `AnswerQueue`.

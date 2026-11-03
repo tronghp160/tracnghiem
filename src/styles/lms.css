@@ -1,0 +1,76 @@
+/* Design Tokens for LMS Interface (Mục 4.2 PLAN-chinh-giao-dien-LMS.md) */
+/* Packed inside .lms to strictly isolate styles and prevent bleeding to other pages */
+
+.lms {
+  /* LMS Specific Tokens */
+  --lms-header: #1E3A5F;
+  --lms-header-text: #FFFFFF;
+  --lms-header-text-sub: #CBD5E1;
+  --lms-page: #F3F4F6;
+  --lms-surface: #FFFFFF;
+  --lms-border: #D1D5DB;
+  --lms-border-strong: #9CA3AF;
+  --lms-text: #1F2937;
+  --lms-text-muted: #4B5563;
+  --lms-primary: #0F6CBF;
+  --lms-primary-hover: #0A4F8C;
+  --lms-info-bg: #F8FAFC;
+  --lms-q-bg: #E7F3F5;
+  --lms-q-border: #BEE3E8;
+  --lms-answered: #6B7280;
+  --lms-correct: #15803D;
+  --lms-correct-bg: #ECFDF3;
+  --lms-correct-border: #A7F3D0;
+  --lms-wrong: #B91C1C;
+  --lms-wrong-bg: #FEF2F2;
+  --lms-wrong-border: #FECACA;
+  --lms-flag: #DC2626;
+  --lms-feedback-bg: #FCEFDC;
+  --lms-feedback-border: #F5D6A8;
+  --lms-feedback-text: #7C4A03;
+  --lms-notice-bg: #FFF8E1;
+  --lms-notice-border: #F0D58C;
+  --lms-warn: #B45309;
+
+  /* Overrides for shadcn components inside .lms */
+  --background: #F3F4F6;
+  --foreground: #1F2937;
+  --card: #FFFFFF;
+  --card-foreground: #1F2937;
+  --popover: #FFFFFF;
+  --popover-foreground: #1F2937;
+  --primary: #0F6CBF;
+  --primary-foreground: #FFFFFF;
+  --secondary: #FFFFFF;
+  --secondary-foreground: #1F2937;
+  --muted: #F8FAFC;
+  --muted-foreground: #4B5563;
+  --accent: #F3F4F6;
+  --accent-foreground: #1F2937;
+  --destructive: #B91C1C;
+  --destructive-foreground: #FFFFFF;
+  --border: #D1D5DB;
+  --input: #D1D5DB;
+  --ring: #0F6CBF;
+  --radius: 0.25rem;
+
+  font-family: var(--font-lms), sans-serif;
+  color: var(--lms-text);
+  background-color: var(--lms-page);
+}
+
+/* Helper utility classes for LMS components */
+.lms-tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Flag triangle badge helper */
+.lms-flag-badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 0;
+  height: 0;
+  border-top: 10px solid var(--lms-flag);
+  border-left: 10px solid transparent;
+}
