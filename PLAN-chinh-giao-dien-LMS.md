@@ -430,12 +430,12 @@ Tất cả: validate zod, `requireUser()`, kiểm tra session thuộc user, tr�
 - **Xong khi:** screenshot 375px khớp Phụ lục A.2; làm trọn 1 lượt luyện tập trên mobile.
 
 ### R5 — Tóm tắt, Xem lại, Trang bộ đề, Dialog
-- [ ] Trang Tóm tắt bài làm (mục 3.4) + AlertDialog xác nhận nộp.
-- [ ] Trang Xem lại bài làm (mục 3.5) thay trang Kết quả; route `/results/...` cũ redirect sang.
-- [ ] Trang bộ đề (mục 3.1): khối Bắt đầu làm bài, hộp lượt dở + "Bỏ lượt này", bảng chương, bảng **Tóm tắt các lượt làm bài trước**, "Điểm cao nhất".
+- [x] Trang Tóm tắt bài làm (mục 3.4) + AlertDialog xác nhận nộp.
+- [x] Trang Xem lại bài làm (mục 3.5) thay trang Kết quả; route `/results/...` cũ redirect sang.
+- [x] Trang bộ đề (mục 3.1): khối Bắt đầu làm bài, hộp lượt dở + "Bỏ lượt này", bảng chương, bảng **Tóm tắt các lượt làm bài trước**, "Điểm cao nhất".
   - Trang bộ đề nằm ngoài layout `.lms` → bọc nội dung trang trong `.lms` riêng (hoặc chuyển vào layout LMS) — chọn cách ít ảnh hưởng nhất, ghi lại.
-- [ ] Dialog thiết lập lượt (mục 3.2) + nhớ lựa chọn trong localStorage (try/catch).
-- [ ] Sửa nhanh đáp án (mục 3.6), Ôn câu sai & Câu đặt cờ (mục 3.7) chạy trên màn mới.
+- [x] Dialog thiết lập lượt (mục 3.2) + nhớ lựa chọn trong localStorage (try/catch).
+- [x] Sửa nhanh đáp án (mục 3.6), Ôn câu sai & Câu đặt cờ (mục 3.7) chạy trên màn mới.
 - **Xong khi:** đi trọn luồng: Trang bộ đề → Thi thử → Kết thúc bài làm… → Tóm tắt → Nộp → Xem lại → Làm lại các câu sai; screenshot khớp A.3, A.4, A.5.
 
 ### R6 (tuỳ chọn — chỉ làm khi người dùng yêu cầu) — Đồng bộ phong cách toàn web

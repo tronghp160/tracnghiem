@@ -143,7 +143,7 @@ export function SessionSetupDialog({
   const info = TITLES[mode];
   return (
     <Dialog open onOpenChange={(o) => !o && !busy && onClose()}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg" data-testid="setup-dialog">
+      <DialogContent className="lms max-h-[90vh] overflow-y-auto sm:max-w-lg" data-testid="setup-dialog">
         <DialogHeader>
           <DialogTitle>{info.title}</DialogTitle>
           <DialogDescription>{info.description}</DialogDescription>
