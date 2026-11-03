@@ -331,7 +331,7 @@ export async function submitAnswer(userId: string, raw: unknown): Promise<Submit
     .where(and(eq(sessionAnswers.sessionId, s.id), eq(sessionAnswers.questionId, input.questionId)))
     .limit(1);
   if (existing) {
-    return { graded: true, isCorrect: existing.isCorrect, correctKeys: q.correctKeys };
+    return { graded: true, isCorrect: existing.isCorrect ?? false, correctKeys: q.correctKeys };
   }
   if (input.chosenKey === null) return { graded: false };
 
@@ -381,12 +381,12 @@ export async function finishSession(userId: string, sessionId: string) {
         tx,
         userId,
         s.deckId,
-        graded.map((a) => ({ questionId: a.questionId, correct: a.isCorrect })),
+        graded.map((a) => ({ questionId: a.questionId, correct: a.isCorrect === true })),
       );
     });
   }
 
-  const correctCount = graded.filter((a) => a.isCorrect).length;
+  const correctCount = graded.filter((a) => a.isCorrect === true).length;
   await db
     .update(studySessions)
     .set({ finishedAt: new Date(), correctCount })

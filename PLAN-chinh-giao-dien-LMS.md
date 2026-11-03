@@ -406,10 +406,10 @@ Tất cả: validate zod, `requireUser()`, kiểm tra session thuộc user, tr�
 - **Xong khi:** screenshot `/dev/lms` đúng màu/chữ; các trang cũ không đổi gì (chụp dashboard so với "trước").
 
 ### R2 — Dữ liệu & logic
-- [ ] Migration additive mục 5.1 + đọc lại SQL + chạy trên DB dev.
-- [ ] `scripts/backfill-lms.ts` + chạy + kiểm tra lượt cũ.
-- [ ] Hàm thuần mục 5.4 + unit test (gồm chấm với `optionOrders`, câu nhiều đáp án, idempotent).
-- [ ] Actions mục 5.2, queries mục 5.3 (đặc biệt: không trả đáp án khi đang thi).
+- [x] Migration additive mục 5.1 + đọc lại SQL + chạy trên DB dev.
+- [x] `scripts/backfill-lms.ts` + chạy + kiểm tra lượt cũ.
+- [x] Hàm thuần mục 5.4 + unit test (gồm chấm với `optionOrders`, câu nhiều đáp án, idempotent).
+- [x] Actions mục 5.2, queries mục 5.3 (đặc biệt: không trả đáp án khi đang thi).
 - **Xong khi:** test xanh; gọi thử action bằng test hoặc script, dữ liệu DB đúng.
 
 ### R3 — Màn làm bài desktop (Thi thử)
@@ -646,6 +646,12 @@ nửa dưới ô: xanh = đúng, đỏ = sai, xám = đã trả lời chưa ki�
   - Đã xây dựng 5 component LMS dùng chung: `Block`, `LmsButton`, `Breadcrumb`, `LmsTable`, `LmsHeader`.
   - Đã tạo trang demo tạm `/dev/lms` và chụp ảnh màn hình so sánh (1280x800 & 375x812), kiểm tra xác nhận giao diện cũ (login/dashboard) không bị đổi style ngoài ý muốn.
   - Bộ test: 28/28 test files passed (364 tests), lint clean, typecheck clean, build clean.
+- **2026-11-03 · Bước R2**:
+  - Đã cập nhật schema additive cho `study_sessions` và `session_answers`, sinh migration `drizzle/0002_dear_makkari.sql` và chạy `pnpm db:migrate` trên DB dev (PGlite).
+  - Đã viết và chạy script backfill `scripts/backfill-lms.ts` (idempotent) cập nhật dữ liệu lịch sử.
+  - Đã xây dựng bộ hàm thuần `src/lib/attempt/pure.ts` và unit test `src/lib/attempt/pure.test.ts`.
+  - Đã xây dựng service `src/lib/services/attempt-service.ts`, queries `src/lib/queries/attempt.ts` và actions `src/actions/attempt.ts`. Đã viết 6 integration tests trong `src/lib/services/attempt-service.test.ts` (kiểm tra an toàn bảo mật không lộ đáp án khi đang thi, khởi tạo dense slots, tính toán thang 10, idempotent).
+  - Bộ test: 30/30 test files passed (381 tests), lint 0 errors, typecheck 0 errors, build thành công.
 
 ## Ghi chú phát sinh
 - Đã phát hiện trong `StudyClient` hiện tại chưa dùng Zustand store mà đang dùng React `useState` cục bộ cùng class `AnswerQueue` lưu vào `localStorage`. Khi sang các bước tiếp theo, có thể xây dựng Zustand store riêng cho màn LMS hoặc tích hợp mượt mà với `AnswerQueue`.
