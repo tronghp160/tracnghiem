@@ -529,14 +529,29 @@ export function AttemptClient({
           options={quickFixQuestion.options}
           currentKeys={quickFixQuestion.correctKeys ?? []}
           onSaved={(newKeys) => {
+            const currentAns = answers[quickFixQuestion.id];
+            const isNowCorrect =
+              currentAns != null &&
+              newKeys.length === 1 &&
+              newKeys[0] === currentAns;
             setChecks((prev) => ({
               ...prev,
               [quickFixQuestion.id]: {
                 ...prev[quickFixQuestion.id],
+                checked: true,
+                isCorrect: isNowCorrect,
                 correctKeys: newKeys,
               },
             }));
+            setNavItems((prev) =>
+              prev.map((item) =>
+                item.slot === quickFixQuestion.slot
+                  ? { ...item, checked: true, isCorrect: isNowCorrect }
+                  : item,
+              ),
+            );
             setQuickFixQuestion(null);
+            router.refresh();
           }}
           onClose={() => setQuickFixQuestion(null)}
         />

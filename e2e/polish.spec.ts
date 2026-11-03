@@ -87,11 +87,13 @@ test.describe('replace a deck with a new file', () => {
     await page.getByTestId('mode-practice').click();
     await page.getByRole('button', { name: '10', exact: true }).click();
     await page.getByTestId('start-session').click();
-    await page.waitForURL(/\/study\?session=/);
-    await page.getByTestId('option-0').click();
+    await page.waitForURL(/\/attempts\/[0-9a-f-]+\?page=/);
+    await page.locator('#q1 input[type="radio"]').nth(0).check();
+    await page.waitForTimeout(600);
+    await page.locator('#q1').getByRole('button', { name: 'Kiểm tra' }).click();
     await page.waitForTimeout(800);
-    await page.getByTestId('exit-study').click();
-    await page.waitForURL(/\/decks\/[0-9a-f-]+$/);
+    await page.goto(`/decks/${deckId}`);
+    await page.waitForURL(new RegExp(`/decks/${deckId}$`));
 
     // replace with the same file (all questions unchanged)
     await page.getByTestId('deck-menu').click();
@@ -161,15 +163,10 @@ test.describe('responsive layout and accessibility', () => {
       await noOverflow('deck page');
       await page.getByTestId('mode-practice').click();
       await page.getByTestId('start-session').click();
-      await page.waitForURL(/\/study\?session=/);
+      await page.waitForURL(/\/attempts\/[0-9a-f-]+\?page=/);
       await noOverflow('study');
-      await page.getByTestId('option-0').click();
+      await page.locator('#q1 input[type="radio"]').nth(0).check();
       await noOverflow('study (answered)');
-      await page.getByTestId('open-navigator').click();
-      await noOverflow('navigator');
-      await page.keyboard.press('Escape');
-      await page.getByTestId('exit-study').click();
-      await page.waitForURL(/\/decks\/[0-9a-f-]+$/);
       await page.goto('/settings');
       await noOverflow('settings');
       await page.goto('/reports');
@@ -235,8 +232,8 @@ test.describe('responsive layout and accessibility', () => {
     await check('deck page');
     await page.getByTestId('mode-practice').click();
     await page.getByTestId('start-session').click();
-    await page.waitForURL(/\/study\?session=/);
-    await page.getByTestId('option-0').click();
+    await page.waitForURL(/\/attempts\/[0-9a-f-]+\?page=/);
+    await page.locator('#q1 input[type="radio"]').nth(0).check();
     await check('study');
   });
 });

@@ -473,14 +473,19 @@ export function ReviewClient({
           options={quickFixQ.options}
           currentKeys={quickFixQ.correctKeys ?? []}
           onSaved={(newKeys) => {
+            const isNowCorrect =
+              quickFixQ.chosenKey !== null &&
+              newKeys.length === 1 &&
+              newKeys.includes(quickFixQ.chosenKey);
             setQuestions((prev) =>
               prev.map((q) =>
                 q.id === quickFixQ.id
-                  ? { ...q, correctKeys: newKeys }
+                  ? { ...q, correctKeys: newKeys, isCorrect: isNowCorrect }
                   : q,
               ),
             );
             setQuickFixQ(null);
+            router.refresh();
           }}
           onClose={() => setQuickFixQ(null)}
         />

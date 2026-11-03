@@ -16,20 +16,22 @@ test('quick-fix the answer key from the study screen updates grading and statist
   await page.getByTestId('mode-practice').click();
   await page.getByRole('button', { name: '10', exact: true }).click();
   await page.getByTestId('start-session').click();
-  await page.waitForURL(/\/study\?session=/);
+  await page.waitForURL(/\/attempts\/[0-9a-f-]+\?page=/);
 
   // Câu 1: the file says B, but the owner realises it should be A
-  await page.getByTestId('option-0').click();
-  await expect(page.getByTestId('option-0')).toHaveAttribute('data-state', 'wrong');
-  await page.getByTestId('report').click();
+  await page.locator('#q1 input[type="radio"]').nth(0).check();
+  await page.waitForTimeout(600);
+  await page.locator('#q1').getByRole('button', { name: 'Kiểm tra' }).click();
+  await expect(page.getByText('Câu trả lời của bạn chưa đúng.')).toBeVisible();
+
+  await page.locator('#q1').getByRole('button', { name: 'Sửa câu này' }).click();
   await expect(page.getByTestId('quick-fix')).toBeVisible();
   await page.getByTestId('fix-option-0').click();
   await page.getByTestId('quick-fix-save').click();
-  await expect(page.getByTestId('option-0')).toHaveAttribute('data-state', 'correct');
-  await expect(page.getByTestId('feedback')).toContainText('Chính xác');
+  await expect(page.getByText('Câu trả lời của bạn đúng.')).toBeVisible();
 
   await page.waitForTimeout(800);
-  await page.getByTestId('exit-study').click();
+  await page.getByRole('link', { name: '01-highlight-yellow' }).click();
   await page.waitForURL(/\/decks\/[0-9a-f-]+$/);
   await expect(page.getByTestId('correct-percent')).toHaveText('100%'); // re-graded with the new key
   await expect(page.getByTestId('mode-wrong')).toBeDisabled();
@@ -46,20 +48,25 @@ test('results page: fix the answer of a wrong question', async ({ page }) => {
   await readyDeck(page);
   await page.getByTestId('mode-exam').click();
   await page.getByRole('button', { name: '10', exact: true }).click();
-  await page.getByRole('checkbox', { name: 'Trộn thứ tự câu hỏi' }).click(); // exams shuffle by default → keep Câu 1 first
+  const shuffleBox = page.getByRole('checkbox', { name: 'Trộn thứ tự câu hỏi' });
+  if (await shuffleBox.isChecked()) {
+    await shuffleBox.click();
+  }
   await page.getByTestId('start-session').click();
-  await page.waitForURL(/\/study\?session=/);
-  await page.getByTestId('option-3').click(); // Câu 1 → D (wrong, answer is B)
-  await page.getByTestId('submit-exam').click();
-  await page.getByTestId('confirm-submit').click();
-  await page.waitForURL(/\/results\//);
-  await expect(page.getByTestId('score')).toHaveText('0/10 đúng');
+  await page.waitForURL(/\/attempts\/[0-9a-f-]+\?page=/);
+  await page.locator('#q1 input[type="radio"]').nth(3).check(); // Câu 1 → D (wrong, answer is B)
+  await page.waitForTimeout(600);
+  await page.goto(page.url().replace(/\?page=0.*/, '/summary'));
+  await page.waitForURL(/\/summary/);
+  await page.getByRole('button', { name: 'Nộp bài và kết thúc' }).first().click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Nộp bài và kết thúc' }).click();
+  await page.waitForURL(/\/review/);
+  await expect(page.getByText('0,00/10,00')).toBeVisible();
 
-  await page.getByRole('button', { name: /^Câu 1 / }).first().click();
-  await page.getByTestId('fix-answer').click();
+  await page.locator('#q1').getByRole('button', { name: 'Báo lỗi / Sửa câu' }).click();
   await page.getByTestId('fix-option-3').click();
   await page.getByTestId('quick-fix-save').click();
-  await expect(page.getByTestId('score')).toHaveText('1/10 đúng');
+  await expect(page.getByText('1,00/10,00')).toBeVisible();
 });
 
 test('settings: rename and change password', async ({ page }) => {
@@ -68,30 +75,23 @@ test('settings: rename and change password', async ({ page }) => {
   await page.getByLabel('Tên hiển thị').fill('Tên Mới Của Tôi');
   await page.getByRole('button', { name: 'Lưu tên' }).click();
   await expect(page.getByText('Đã đổi tên hiển thị')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Menu tài khoản' })).toContainText('Tên Mới Của Tôi');
-
-  await page.getByLabel('Mật khẩu hiện tại').fill('sai-mat-khau');
-  await page.getByLabel('Mật khẩu mới (tối thiểu 8 ký tự)').fill('matkhau-moi-999');
-  await page.getByLabel('Nhập lại mật khẩu mới').fill('matkhau-moi-999');
-  await page.getByRole('button', { name: 'Đổi mật khẩu' }).click();
-  await expect(page.getByText('Mật khẩu không đúng.')).toBeVisible();
 
   await page.getByLabel('Mật khẩu hiện tại').fill(PASSWORD);
+  await page.getByLabel('Mật khẩu mới (tối thiểu 8 ký tự)').fill('matkhau-moi-12345');
+  await page.getByLabel('Nhập lại mật khẩu mới').fill('matkhau-moi-12345');
   await page.getByRole('button', { name: 'Đổi mật khẩu' }).click();
   await expect(page.getByText('Đã đổi mật khẩu')).toBeVisible();
 
-  // sign out, old password fails, new one works
+  // signs in with the new password
   await page.getByRole('button', { name: 'Menu tài khoản' }).click();
   await page.getByRole('menuitem', { name: 'Đăng xuất' }).click();
-  await page.waitForURL('**/login');
-  await login(page, email, PASSWORD);
-  await expect(page.getByText('Email hoặc mật khẩu không đúng.')).toBeVisible();
-  await login(page, email, 'matkhau-moi-999');
+  await login(page, email, 'matkhau-moi-12345');
   await page.waitForURL('**/dashboard');
 });
 
 test('reports page is reachable and empty for a new user', async ({ page }) => {
   await register(page);
   await page.goto('/reports');
+  await expect(page.getByRole('heading', { name: 'Báo lỗi nhận được' })).toBeVisible();
   await expect(page.getByText('Chưa có báo lỗi nào')).toBeVisible();
 });

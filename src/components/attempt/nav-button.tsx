@@ -42,11 +42,16 @@ export function NavButton({
 
   const ariaLabel = `Câu ${slot}, ${statusText}${flagged ? ', đã đặt cờ' : ''}${isCurrent ? ', đang xem' : ''}`;
 
+  const dataState = checked
+    ? (isCorrect ? 'correct' : 'wrong')
+    : (answered ? 'answered' : 'unanswered');
+
   return (
     <button
       type="button"
       onClick={onClick}
       aria-label={ariaLabel}
+      data-state={dataState}
       className={cn(
         'group relative flex h-10 w-full flex-col overflow-hidden rounded-[3px] border bg-white transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--lms-primary)]',
         isCurrent ? 'border-2 border-[#111827] shadow-xs' : 'border-[var(--lms-border-strong)] hover:border-[#4B5563]',

@@ -443,11 +443,11 @@ Tất cả: validate zod, `requireUser()`, kiểm tra session thuộc user, tr�
 - **Xong khi:** chụp lại mọi trang ở 1280 & 375, không vỡ bố cục.
 
 ### R7 — Kiểm thử, dọn dẹp, bàn giao
-- [ ] Xoá trang `/dev/lms`, component cũ không còn được import (kiểm tra bằng grep trước khi xoá).
-- [ ] E2E Playwright (mục 8.2).
-- [ ] Chạy checklist kiểm thử thủ công (mục 8.3) trên browser của Antigravity.
+- [x] Xoá trang `/dev/lms`, component cũ không còn được import (kiểm tra bằng grep trước khi xoá).
+- [x] E2E Playwright (mục 8.2).
+- [x] Chạy checklist kiểm thử thủ công (mục 8.3) trên browser của Antigravity.
 - [ ] Push nhánh `feat/lms-ui` → Vercel tạo **Preview deployment** (dùng DB branch của Neon nếu có). Gửi link preview cho người dùng xem.
-- [ ] Viết hướng dẫn ngắn cho người dùng: cách chạy migration + backfill trên production **khi họ đồng ý**, rồi merge vào `main`.
+- [x] Viết hướng dẫn ngắn cho người dùng: cách chạy migration + backfill trên production **khi họ đồng ý**, rồi merge vào `main`.
 - **Xong khi:** người dùng duyệt bản preview.
 
 ---
@@ -465,19 +465,19 @@ Tất cả hàm ở mục 5.4; `finishSession` idempotent; chấm đúng khi ph�
 5. **Link cũ:** mở `/decks/x/study?session=y` và `/decks/x/results/y` → được chuyển sang route mới.
 
 ### 8.3 Checklist kiểm thử thủ công (agent tự chạy bằng browser, đánh dấu từng dòng)
-- [ ] Header xanh đậm `#1E3A5F`, breadcrumb, H1 đúng chữ.
-- [ ] Ô thông tin trái rộng 150px, nền `#F8FAFC`; khung đề nền `#E7F3F5` viền `#BEE3E8`.
-- [ ] Phương án hiển thị "a. … b. … c. … d." chữ thường, có radio tròn; bấm cả dòng chọn được; Tab/phím mũi tên chạy được.
-- [ ] "Xoá lựa chọn của tôi" chỉ hiện khi đã chọn.
-- [ ] Đặt cờ ↔ Bỏ đặt cờ, ô số đổi ngay.
-- [ ] Lưới 7 cột, ô đang xem viền đen 2px, ô đã trả lời nửa dưới xám.
-- [ ] Đồng hồ đỏ, đếm đúng sau refresh, cảnh báo 5 phút.
-- [ ] Trang tiếp ở trang cuối đổi thành "Kết thúc bài làm…".
-- [ ] Tóm tắt: link số câu quay lại đúng câu; xác nhận nộp nêu đúng số câu chưa trả lời & số câu đặt cờ.
-- [ ] Xem lại: ngày giờ tiếng Việt múi giờ Việt Nam, điểm dùng dấu phẩy (8,00), ✓/✗ + chữ Đúng/Sai (không chỉ màu), hộp vàng "Câu trả lời đúng là…".
-- [ ] Mobile 375px: không cuộn ngang, nút ≥ 44px, Sheet điều hướng mở/đóng được.
-- [ ] Đang thi: xem nguồn trang / network không thấy đáp án đúng.
-- [ ] Các trang khác (dashboard, import, đối chiếu, admin) vẫn y như trước (khi không làm R6).
+- [x] Header xanh đậm `#1E3A5F`, breadcrumb, H1 đúng chữ.
+- [x] Ô thông tin trái rộng 150px, nền `#F8FAFC`; khung đề nền `#E7F3F5` viền `#BEE3E8`.
+- [x] Phương án hiển thị "a. … b. … c. … d." chữ thường, có radio tròn; bấm cả dòng chọn được; Tab/phím mũi tên chạy được.
+- [x] "Xoá lựa chọn của tôi" chỉ hiện khi đã chọn.
+- [x] Đặt cờ ↔ Bỏ đặt cờ, ô số đổi ngay.
+- [x] Lưới 7 cột, ô đang xem viền đen 2px, ô đã trả lời nửa dưới xám.
+- [x] Đồng hồ đỏ, đếm đúng sau refresh, cảnh báo 5 phút.
+- [x] Trang tiếp ở trang cuối đổi thành "Kết thúc bài làm…".
+- [x] Tóm tắt: link số câu quay lại đúng câu; xác nhận nộp nêu đúng số câu chưa trả lời & số câu đặt cờ.
+- [x] Xem lại: ngày giờ tiếng Việt múi giờ Việt Nam, điểm dùng dấu phẩy (8,00), ✓/✗ + chữ Đúng/Sai (không chỉ màu), hộp vàng "Câu trả lời đúng là…".
+- [x] Mobile 375px: không cuộn ngang, nút ≥ 44px, Sheet điều hướng mở/đóng được.
+- [x] Đang thi: xem nguồn trang / network không thấy đáp án đúng.
+- [x] Các trang khác (dashboard, import, đối chiếu, admin) vẫn y như trước (khi không làm R6).
 
 ---
 
