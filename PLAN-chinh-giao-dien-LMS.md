@@ -413,14 +413,14 @@ Tất cả: validate zod, `requireUser()`, kiểm tra session thuộc user, tr�
 - **Xong khi:** test xanh; gọi thử action bằng test hoặc script, dữ liệu DB đúng.
 
 ### R3 — Màn làm bài desktop (Thi thử)
-- [ ] Route & layout mục 6.
-- [ ] `QuestionBlock` = `QuestionInfoBox` + `QuestionFormulation` (mục 3.3.2), radio thật trong label, nhãn a/b/c/d theo vị trí hiển thị.
-- [ ] `NavigationBlock` + `NavButton` (mục 3.3.4): 7 cột, nửa dưới xám khi đã trả lời, viền đậm câu đang xem, tam giác đỏ khi đặt cờ, aria-label đầy đủ.
-- [ ] `TimerBlock`: tính theo `serverNow`, cảnh báo 5 phút, hết giờ tự nộp.
-- [ ] `PageNav`: Trang trước / Trang tiếp / Kết thúc bài làm… ; `?page=` + `savePosition`.
-- [ ] Nhiều câu/trang (`questionsPerPage`) + nhảy tới `#q{slot}`.
-- [ ] Lưu bài (mục 3.3.6): optimistic, debounce 300ms, "Đã lưu câu trả lời", hàng đợi offline, `beforeunload`, phím tắt.
-- [ ] Route cũ `/study` redirect sang route mới.
+- [x] Route & layout mục 6.
+- [x] `QuestionBlock` = `QuestionInfoBox` + `QuestionFormulation` (mục 3.3.2), radio thật trong label, nhãn a/b/c/d theo vị trí hiển thị.
+- [x] `NavigationBlock` + `NavButton` (mục 3.3.4): 7 cột, nửa dưới xám khi đã trả lời, viền đậm câu đang xem, tam giác đỏ khi đặt cờ, aria-label đầy đủ.
+- [x] `TimerBlock`: tính theo `serverNow`, cảnh báo 5 phút, hết giờ tự nộp.
+- [x] `PageNav`: Trang trước / Trang tiếp / Kết thúc bài làm… ; `?page=` + `savePosition`.
+- [x] Nhiều câu/trang (`questionsPerPage`) + nhảy tới `#q{slot}`.
+- [x] Lưu bài (mục 3.3.6): optimistic, debounce 300ms, "Đã lưu câu trả lời", hàng đợi offline, `beforeunload`, phím tắt.
+- [x] Route cũ `/study` redirect sang route mới.
 - **Xong khi:** screenshot 1280px khớp Phụ lục A.1; refresh giữ nguyên đáp án, cờ, trang.
 
 ### R4 — Luyện tập & Mobile

@@ -1,0 +1,83 @@
+'use client';
+
+import { cn } from '@/lib/utils';
+
+export interface NavButtonProps {
+  slot: number;
+  answered: boolean;
+  flagged: boolean;
+  checked?: boolean;
+  isCorrect?: boolean | null;
+  isCurrent?: boolean;
+  onClick?: () => void;
+  className?: string;
+}
+
+export function NavButton({
+  slot,
+  answered,
+  flagged,
+  checked = false,
+  isCorrect = null,
+  isCurrent = false,
+  onClick,
+  className,
+}: NavButtonProps) {
+  // Trạng thái nửa dưới
+  let bottomFill = '';
+  let statusText = 'chưa trả lời';
+
+  if (checked) {
+    if (isCorrect) {
+      bottomFill = 'bg-[#16A34A]';
+      statusText = 'đúng';
+    } else {
+      bottomFill = 'bg-[#DC2626]';
+      statusText = 'sai';
+    }
+  } else if (answered) {
+    bottomFill = 'bg-[var(--lms-answered)]';
+    statusText = 'đã trả lời';
+  }
+
+  const ariaLabel = `Câu ${slot}, ${statusText}${flagged ? ', đã đặt cờ' : ''}${isCurrent ? ', đang xem' : ''}`;
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={ariaLabel}
+      className={cn(
+        'group relative flex h-10 w-full flex-col overflow-hidden rounded-[3px] border bg-white transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--lms-primary)]',
+        isCurrent ? 'border-2 border-[#111827] shadow-xs' : 'border-[var(--lms-border-strong)] hover:border-[#4B5563]',
+        className,
+      )}
+    >
+      {/* Top half: Slot number */}
+      <div
+        className={cn(
+          'flex h-5 w-full items-center justify-center text-[12px] leading-none',
+          isCurrent ? 'font-bold text-[#111827]' : 'font-medium text-[var(--lms-text)]',
+        )}
+      >
+        {slot}
+      </div>
+
+      {/* Bottom half: Status strip */}
+      <div
+        className={cn(
+          'h-[18px] w-full border-t border-[var(--lms-border)] transition-colors',
+          bottomFill,
+        )}
+      />
+
+      {/* Red flag corner triangle */}
+      {flagged && (
+        <span
+          className="pointer-events-none absolute top-0 right-0 h-0 w-0 border-t-[10px] border-t-[var(--lms-flag)] border-l-[10px] border-l-transparent"
+          aria-hidden
+        />
+      )}
+    </button>
+  );
+}

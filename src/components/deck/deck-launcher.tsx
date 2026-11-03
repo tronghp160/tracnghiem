@@ -26,7 +26,7 @@ export function DeckLauncher({ deckId, overview }: { deckId: string; overview: D
     <div className="space-y-5">
       {unfinished ? (
         <Link
-          href={`/decks/${deckId}/study?session=${unfinished.id}`}
+          href={`/decks/${deckId}/attempts/${unfinished.id}?page=0`}
           className="flex items-center gap-3 rounded-2xl border-2 border-blue-500 bg-blue-50 p-4 hover:bg-blue-100"
           data-testid="resume"
         >

@@ -137,7 +137,7 @@ export function SessionSetupDialog({
       setBusy(false);
       return;
     }
-    router.push(`/decks/${deckId}/study?session=${res.data.sessionId}`);
+    router.push(`/decks/${deckId}/attempts/${res.data.sessionId}?page=0`);
   }
 
   const info = TITLES[mode];

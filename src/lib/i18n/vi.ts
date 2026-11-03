@@ -2,14 +2,22 @@
 
 export const LMS_I18N = {
   // Tiêu đề & Nhãn chung
+  home: 'Trang chủ',
+  myDecks: 'Bộ đề của tôi',
   attempt: (n: number | string) => `Lượt làm bài ${n}`,
   navigationTitle: 'Điều hướng bài thi',
+  quizNavigation: 'Điều hướng bài thi',
   flagQuestion: 'Đặt cờ',
   unflagQuestion: 'Bỏ đặt cờ',
+  flag: 'Đặt cờ',
+  unflag: 'Bỏ đặt cờ',
+  flagged: 'Đã đặt cờ',
   editQuestion: 'Sửa câu này',
   reportOrEditQuestion: 'Báo lỗi / Sửa câu',
   saveToStarred: 'Lưu vào câu đặt cờ',
   savedToStarred: 'Đã lưu vào câu đặt cờ',
+  questionSlot: (slot: number) => `Câu hỏi ${slot}`,
+  answeredCount: (answered: number, total: number) => `Đã trả lời ${answered}/${total} câu`,
 
   // Trạng thái câu hỏi
   statusUnanswered: 'Chưa trả lời',
@@ -18,21 +26,33 @@ export const LMS_I18N = {
   statusCorrect: 'Đúng',
   statusWrong: 'Sai',
   statusSkipped: 'Không trả lời',
+  answered: 'Đã trả lời',
+  notAnswered: 'Chưa trả lời',
+  correct: 'Đúng',
+  wrong: 'Sai',
+  answerSaved: 'Đã lưu câu trả lời',
 
   // Điểm số
   pointsPending: (pts = '1,00') => `Đạt điểm ${pts}`,
   pointsGraded: (earned: string, max = '1,00') => `Đạt ${earned} trên ${max}`,
+  pointsPerQuestion: (pts = '1,00') => `Đạt điểm ${pts}`,
+  scoreAchieved: (earned: string, max = '1,00') => `Đạt ${earned} trên ${max}`,
 
   // Lựa chọn & Phương án
   selectOne: 'Chọn một:',
   selectMultiple: 'Chọn một hoặc nhiều:',
+  chooseOne: 'Chọn một:',
+  chooseMultiple: 'Chọn một hoặc nhiều:',
   clearChoice: 'Xoá lựa chọn của tôi',
   checkAnswer: 'Kiểm tra',
 
   // Phản hồi luyện tập
   feedbackCorrect: '✓ Câu trả lời của bạn đúng.',
   feedbackWrong: '✗ Câu trả lời của bạn chưa đúng.',
+  answerCorrect: 'Câu trả lời của bạn đúng.',
+  answerIncorrect: 'Câu trả lời của bạn chưa đúng.',
   correctAnswerIs: (display: string) => `Câu trả lời đúng là: ${display}`,
+  originalQuestionNumber: (num: number) => `Câu số ${num} trong file gốc`,
   sourceLocation: (qNum?: number | null, chapterTitle?: string) => {
     const parts: string[] = [];
     if (qNum) parts.push(`Câu số ${qNum} trong file gốc`);
@@ -42,6 +62,7 @@ export const LMS_I18N = {
 
   // Điều hướng trang & nộp bài
   prevPage: 'Trang trước',
+  previousPage: 'Trang trước',
   nextPage: 'Trang tiếp',
   finishAttempt: 'Kết thúc bài làm…',
   summaryTitle: 'Tóm tắt bài làm',

@@ -50,7 +50,7 @@ export async function getAttemptPage(userId: string, sessionId: string, pagePara
   if (!s) notFound();
 
   const [deck] = await db
-    .select({ id: decks.id, title: decks.title, subject: decks.subject })
+    .select({ id: decks.id, title: decks.title, subject: decks.subject, ownerId: decks.ownerId })
     .from(decks)
     .where(eq(decks.id, s.deckId))
     .limit(1);
@@ -190,7 +190,12 @@ export async function getAttemptPage(userId: string, sessionId: string, pagePara
       state: s.state,
       totalCount: totalQuestions,
     },
-    deck,
+    deck: {
+      id: deck.id,
+      title: deck.title,
+      subject: deck.subject,
+      isOwner: deck.ownerId === userId,
+    },
     questionsOfPage,
     navItems,
     serverNow: Date.now(),
@@ -207,7 +212,7 @@ export async function getAttemptSummary(userId: string, sessionId: string) {
   if (!s) notFound();
 
   const [deck] = await db
-    .select({ id: decks.id, title: decks.title })
+    .select({ id: decks.id, title: decks.title, subject: decks.subject, ownerId: decks.ownerId })
     .from(decks)
     .where(eq(decks.id, s.deckId))
     .limit(1);
@@ -250,7 +255,12 @@ export async function getAttemptSummary(userId: string, sessionId: string) {
       questionsPerPage: s.questionsPerPage,
       state: s.state,
     },
-    deck,
+    deck: {
+      id: deck.id,
+      title: deck.title,
+      subject: deck.subject,
+      isOwner: deck.ownerId === userId,
+    },
     items,
     unansweredCount,
     flaggedCount,
@@ -267,7 +277,7 @@ export async function getAttemptReview(userId: string, sessionId: string) {
   if (!s) notFound();
 
   const [deck] = await db
-    .select({ id: decks.id, title: decks.title })
+    .select({ id: decks.id, title: decks.title, subject: decks.subject, ownerId: decks.ownerId })
     .from(decks)
     .where(eq(decks.id, s.deckId))
     .limit(1);
@@ -391,7 +401,12 @@ export async function getAttemptReview(userId: string, sessionId: string) {
       scoreOn10: s.scoreOn10 ?? '0.00',
       feedbackComment,
     },
-    deck,
+    deck: {
+      id: deck.id,
+      title: deck.title,
+      subject: deck.subject,
+      isOwner: deck.ownerId === userId,
+    },
     questions: questionViews,
     navItems,
   };
