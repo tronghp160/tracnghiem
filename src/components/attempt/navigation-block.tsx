@@ -53,6 +53,7 @@ export function NavigationBlock({
             isCorrect={item.isCorrect}
             isCurrent={currentSlots.includes(item.slot)}
             onClick={() => onSelectSlot(item.slot)}
+            className={columns === 6 ? 'h-11' : 'h-10'}
           />
         ))}
       </div>

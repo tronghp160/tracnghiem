@@ -10,6 +10,7 @@ export interface TimerBlockProps {
   timeLimitSec: number | null;
   serverNow: number;
   onExpire: () => void;
+  compact?: boolean;
   className?: string;
 }
 
@@ -18,6 +19,7 @@ export function TimerBlock({
   timeLimitSec,
   serverNow,
   onExpire,
+  compact = false,
   className,
 }: TimerBlockProps) {
   const startedAtMs = new Date(startedAt).getTime();
@@ -57,6 +59,17 @@ export function TimerBlock({
   }, [startedAtMs, timeLimitSec, offset, onExpire]);
 
   if (!timeLimitSec) return null;
+
+  if (compact) {
+    return (
+      <span
+        className={cn('text-sm font-bold text-[var(--lms-wrong)] tabular-nums', className)}
+        aria-live="polite"
+      >
+        {formatTimer(remaining)}
+      </span>
+    );
+  }
 
   const isLowTime = remaining <= 300;
 

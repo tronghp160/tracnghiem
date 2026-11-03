@@ -82,7 +82,7 @@ export function QuestionFormulation({
             <label
               key={opt.key}
               className={cn(
-                'group flex cursor-pointer items-start gap-3 rounded p-2.5 sm:px-3 text-sm sm:text-base leading-normal transition-colors select-none',
+                'group flex min-h-[48px] cursor-pointer items-center gap-3 rounded p-2.5 sm:px-3 text-sm sm:text-base leading-normal transition-colors select-none',
                 isSelected ? 'bg-white shadow-xs font-normal' : 'hover:bg-white/60',
                 isLocked && 'cursor-default',
                 isKnownCorrect && 'bg-[var(--lms-correct-bg)] border border-[var(--lms-correct-border)] text-[var(--lms-correct)]',

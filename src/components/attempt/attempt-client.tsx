@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { WifiOff } from 'lucide-react';
+import { LayoutGrid, WifiOff } from 'lucide-react';
 import {
   checkAnswerAction,
   finishAttemptAction,
@@ -16,6 +16,14 @@ import { NavigationBlock, type NavItemState } from './navigation-block';
 import { TimerBlock } from './timer-block';
 import { QuestionBlock } from './question-block';
 import { QuickFixDialog } from '@/components/study/quick-fix-dialog';
+import { LmsButton } from '@/components/lms/lms-button';
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
+import { LMS_I18N } from '@/lib/i18n/vi';
 import { pageOfSlot } from '@/lib/attempt/pure';
 import type { AttemptNavItem, AttemptQuestionView } from '@/lib/queries/attempt';
 
@@ -110,6 +118,7 @@ export function AttemptClient({
   const [isOnline, setIsOnline] = useState(true);
   const [quickFixQuestion, setQuickFixQuestion] = useState<AttemptQuestionView | null>(null);
   const [checkingIds, setCheckingIds] = useState<Record<string, boolean>>({});
+  const [navSheetOpen, setNavSheetOpen] = useState(false);
 
   // Debounced save position timer
   const savePosTimerRef = useRef<NodeJS.Timeout | null>(null);
@@ -375,10 +384,38 @@ export function AttemptClient({
         </div>
       )}
 
+      {/* Mobile sticky top bar (< lg) */}
+      <div className="sticky top-0 z-30 -mx-3 mb-4 flex items-center justify-between border-b border-[var(--lms-border)] bg-white px-3 py-2 shadow-xs sm:-mx-4 lg:hidden">
+        <span className="text-sm font-semibold text-[var(--lms-text)]">
+          Câu {currentSlots[0] ?? 1}/{session.totalCount}
+        </span>
+
+        {session.timeLimitSec && (
+          <TimerBlock
+            startedAt={session.startedAt}
+            timeLimitSec={session.timeLimitSec}
+            serverNow={serverNow}
+            onExpire={handleTimerExpire}
+            compact
+          />
+        )}
+
+        <LmsButton
+          variant="secondary"
+          size="sm"
+          onClick={() => setNavSheetOpen(true)}
+          className="h-8 gap-1.5 px-2.5 text-xs font-medium"
+          aria-label="Mở bảng điều hướng câu hỏi"
+        >
+          <LayoutGrid className="size-3.5" aria-hidden />
+          <span>Điều hướng</span>
+        </LmsButton>
+      </div>
+
       {/* Main Grid: Main column (Questions) + Sidebar (300px) */}
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
         {/* Left column: Questions & PageNav */}
-        <section className="space-y-6" aria-label="Nội dung câu hỏi">
+        <section className="space-y-6 pb-20 lg:pb-0" aria-label="Nội dung câu hỏi">
           {questions.map((q) => {
             const checkInfo = checks[q.id];
             const isQChecked = checkInfo?.checked ?? q.checked;
@@ -459,6 +496,30 @@ export function AttemptClient({
           />
         </aside>
       </div>
+
+      {/* Mobile Navigation Sheet */}
+      <Sheet open={navSheetOpen} onOpenChange={setNavSheetOpen}>
+        <SheetContent side="bottom" className="lms max-h-[85vh] overflow-y-auto rounded-t-xl p-4">
+          <SheetHeader className="mb-2 text-left">
+            <SheetTitle className="text-base font-bold text-[var(--lms-text)]">
+              {LMS_I18N.navigationTitle}
+            </SheetTitle>
+          </SheetHeader>
+          <NavigationBlock
+            items={navItems}
+            currentSlots={currentSlots}
+            columns={6}
+            onSelectSlot={(slot) => {
+              setNavSheetOpen(false);
+              handleSelectSlot(slot);
+            }}
+            onFinishAttempt={() => {
+              setNavSheetOpen(false);
+              handleFinishAttempt();
+            }}
+          />
+        </SheetContent>
+      </Sheet>
 
       {/* Quick fix dialog for deck owner */}
       {quickFixQuestion && (

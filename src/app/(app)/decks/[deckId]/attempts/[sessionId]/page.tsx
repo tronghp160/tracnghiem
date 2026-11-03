@@ -70,8 +70,10 @@ export default async function AttemptPage({
     <div className="space-y-4">
       {/* Breadcrumb & H1 Heading */}
       <div className="space-y-1">
-        <Breadcrumb items={breadcrumbItems} />
-        <h1 className="text-xl font-semibold tracking-tight text-[var(--lms-text)] sm:text-2xl">
+        <div className="hidden sm:block">
+          <Breadcrumb items={breadcrumbItems} />
+        </div>
+        <h1 className="text-base font-semibold tracking-tight text-[var(--lms-text)] sm:text-xl lg:text-2xl">
           {formatSessionTitle(data.session.title, data.session.mode)} · {data.deck.title}
         </h1>
       </div>

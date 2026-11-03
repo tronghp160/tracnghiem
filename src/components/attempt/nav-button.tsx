@@ -56,7 +56,7 @@ export function NavButton({
       {/* Top half: Slot number */}
       <div
         className={cn(
-          'flex h-5 w-full items-center justify-center text-[12px] leading-none',
+          'flex h-1/2 w-full items-center justify-center text-[12px] leading-none',
           isCurrent ? 'font-bold text-[#111827]' : 'font-medium text-[var(--lms-text)]',
         )}
       >
@@ -66,7 +66,7 @@ export function NavButton({
       {/* Bottom half: Status strip */}
       <div
         className={cn(
-          'h-[18px] w-full border-t border-[var(--lms-border)] transition-colors',
+          'h-1/2 w-full border-t border-[var(--lms-border)] transition-colors',
           bottomFill,
         )}
       />

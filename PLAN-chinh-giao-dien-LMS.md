@@ -424,9 +424,9 @@ Tất cả: validate zod, `requireUser()`, kiểm tra session thuộc user, tr�
 - **Xong khi:** screenshot 1280px khớp Phụ lục A.1; refresh giữ nguyên đáp án, cờ, trang.
 
 ### R4 — Luyện tập & Mobile
-- [ ] Practice: nút **Kiểm tra**, `PracticeFeedback`, khoá câu sau khi kiểm tra, ✓/✗ trong khung đề, "Câu số 12 trong file gốc · Chương 2".
-- [ ] Ô điều hướng practice: xanh = đúng, đỏ = sai sau khi Kiểm tra.
-- [ ] Mobile (mục 3.3.5): thanh dính trên (Câu x/N, đồng hồ, nút Điều hướng), `Sheet` lưới 6 cột, InfoBox dạng dải ngang, PageNav dính đáy, dòng phương án ≥ 48px.
+- [x] Practice: nút **Kiểm tra**, `PracticeFeedback`, khoá câu sau khi kiểm tra, ✓/✗ trong khung đề, "Câu số 12 trong file gốc · Chương 2".
+- [x] Ô điều hướng practice: xanh = đúng, đỏ = sai sau khi Kiểm tra.
+- [x] Mobile (mục 3.3.5): thanh dính trên (Câu x/N, đồng hồ, nút Điều hướng), `Sheet` lưới 6 cột, InfoBox dạng dải ngang, PageNav dính đáy, dòng phương án ≥ 48px.
 - **Xong khi:** screenshot 375px khớp Phụ lục A.2; làm trọn 1 lượt luyện tập trên mobile.
 
 ### R5 — Tóm tắt, Xem lại, Trang bộ đề, Dialog
