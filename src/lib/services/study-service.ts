@@ -69,6 +69,15 @@ export async function startSession(userId: string, deckId: string, raw: unknown)
             .innerJoin(chapters, eq(chapters.id, questions.chapterId))
             .where(and(inArray(questions.id, wanted), sql`${studyable}`))
             .orderBy(asc(chapters.orderIndex), asc(questions.orderIndex));
+  } else if (cfg.questionIds && cfg.questionIds.length > 0) {
+    const rows = await db
+      .select({ id: questions.id })
+      .from(questions)
+      .innerJoin(chapters, eq(chapters.id, questions.chapterId))
+      .where(and(eq(questions.deckId, deck.id), inArray(questions.id, cfg.questionIds), sql`${studyable}`))
+      .orderBy(asc(chapters.orderIndex), asc(questions.orderIndex));
+    const set = new Set(rows.map((r) => r.id));
+    candidates = cfg.questionIds.filter((id) => set.has(id)).map((id) => ({ id }));
   } else {
     const conditions = [eq(questions.deckId, deck.id), sql`${studyable}`];
     if (cfg.chapterIds.length > 0) conditions.push(inArray(questions.chapterId, cfg.chapterIds));
@@ -95,6 +104,13 @@ export async function startSession(userId: string, deckId: string, raw: unknown)
       candidates = await base.where(and(...conditions)).orderBy(asc(chapters.orderIndex), asc(questions.orderIndex));
     }
   }
+
+  if (cfg.range) {
+    const from = Math.max(0, cfg.range.from - 1);
+    const to = Math.min(candidates.length, cfg.range.to);
+    candidates = candidates.slice(from, to);
+  }
+
   if (candidates.length === 0) {
     throw new ActionError(
       cfg.mode === 'wrong_review'
@@ -135,6 +151,7 @@ export async function startSession(userId: string, deckId: string, raw: unknown)
     .values({
       userId,
       deckId: deck.id,
+      title: cfg.title ?? null,
       mode: cfg.mode,
       chapterIds: cfg.chapterIds,
       questionIds: ids,
@@ -617,3 +634,87 @@ export async function getDeckOverview(userId: string, deckId: string): Promise<D
     unfinished,
   };
 }
+
+// ---------------------------------------------------------------------------------------
+// deck parts overview (Lộ trình học theo phần / chia nhỏ bộ đề)
+// ---------------------------------------------------------------------------------------
+
+export interface DeckPartItem {
+  partIndex: number;
+  title: string;
+  fromQuestion: number;
+  toQuestion: number;
+  totalQuestions: number;
+  answeredCount: number;
+  correctCount: number;
+  status: 'completed' | 'in_progress' | 'not_started';
+  questionIds: string[];
+}
+
+export interface DeckPartsOverview {
+  deckId: string;
+  totalQuestions: number;
+  batchSize: number;
+  parts: DeckPartItem[];
+}
+
+export async function getDeckPartsOverview(
+  userId: string,
+  deckId: string,
+  batchSize: number = 25,
+): Promise<DeckPartsOverview> {
+  const safeBatch = Math.max(1, Math.min(500, batchSize));
+
+  const questionRows = await db
+    .select({
+      id: questions.id,
+      answered: sql<boolean>`coalesce(${userQuestionStats.timesAnswered}, 0) > 0`,
+      lastResult: userQuestionStats.lastResult,
+    })
+    .from(questions)
+    .innerJoin(chapters, eq(chapters.id, questions.chapterId))
+    .leftJoin(
+      userQuestionStats,
+      and(eq(userQuestionStats.questionId, questions.id), eq(userQuestionStats.userId, userId)),
+    )
+    .where(and(eq(questions.deckId, deckId), sql`${studyable}`))
+    .orderBy(asc(chapters.orderIndex), asc(questions.orderIndex));
+
+  const totalQuestions = questionRows.length;
+  const parts: DeckPartItem[] = [];
+
+  for (let i = 0; i < totalQuestions; i += safeBatch) {
+    const chunk = questionRows.slice(i, i + safeBatch);
+    const partIndex = Math.floor(i / safeBatch) + 1;
+    const fromQuestion = i + 1;
+    const toQuestion = i + chunk.length;
+    const answeredCount = chunk.filter((q) => q.answered).length;
+    const correctCount = chunk.filter((q) => q.lastResult === true).length;
+    const status: DeckPartItem['status'] =
+      answeredCount === chunk.length && chunk.length > 0
+        ? 'completed'
+        : answeredCount > 0
+          ? 'in_progress'
+          : 'not_started';
+
+    parts.push({
+      partIndex,
+      title: `Phần ${partIndex}: Câu ${fromQuestion} – ${toQuestion}`,
+      fromQuestion,
+      toQuestion,
+      totalQuestions: chunk.length,
+      answeredCount,
+      correctCount,
+      status,
+      questionIds: chunk.map((q) => q.id),
+    });
+  }
+
+  return {
+    deckId,
+    totalQuestions,
+    batchSize: safeBatch,
+    parts,
+  };
+}
+

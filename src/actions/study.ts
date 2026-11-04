@@ -3,10 +3,18 @@
 import { getActionUser, runAction } from '@/lib/action';
 import {
   finishSession as finishSessionService,
+  getDeckPartsOverview,
   startSession as startSessionService,
   submitAnswer as submitAnswerService,
   toggleStar as toggleStarService,
 } from '@/lib/services/study-service';
+
+export async function getDeckParts(deckId: string, batchSize: number) {
+  return runAction(async () => {
+    const user = await getActionUser();
+    return getDeckPartsOverview(user.id, deckId, batchSize);
+  });
+}
 
 export async function startSession(deckId: string, config: unknown) {
   return runAction(async () => {

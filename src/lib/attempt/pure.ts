@@ -112,3 +112,32 @@ export function remainingSeconds(
   const elapsedSec = (adjustedCurrentMs - startedAtMs) / 1000;
   return Math.max(0, Math.ceil(timeLimitSec - elapsedSec));
 }
+
+export interface NavChunk {
+  label: string;
+  start: number;
+  end: number;
+}
+
+/** Phân đoạn lưới ô điều hướng khi tổng số câu lớn (tránh cuộn dài vô tận) */
+export function buildNavChunks(total: number, chunkSize = 50): NavChunk[] {
+  if (total <= 60) return [];
+  const chunks: NavChunk[] = [];
+  let currentStart = 1;
+
+  while (currentStart <= total) {
+    let currentEnd = currentStart + chunkSize - 1;
+    // Nếu phần còn lại sau nhóm này quá ít (<= 15 câu), gộp luôn vào nhóm hiện tại
+    if (total - currentEnd <= 15) {
+      currentEnd = total;
+    }
+    chunks.push({
+      label: `${currentStart}–${currentEnd}`,
+      start: currentStart,
+      end: currentEnd,
+    });
+    currentStart = currentEnd + 1;
+  }
+
+  return chunks.length > 1 ? chunks : [];
+}

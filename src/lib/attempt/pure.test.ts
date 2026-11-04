@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildNavChunks,
   gradeAnswer,
   navFill,
   pageCount,
@@ -99,6 +100,31 @@ describe('pure attempt logic', () => {
 
     it('returns 0 when overdue', () => {
       expect(remainingSeconds(1000, 60, 200000, 200000)).toBe(0);
+    });
+  });
+
+  describe('buildNavChunks', () => {
+    it('returns empty array when total questions <= 60', () => {
+      expect(buildNavChunks(10)).toEqual([]);
+      expect(buildNavChunks(40)).toEqual([]);
+      expect(buildNavChunks(60)).toEqual([]);
+    });
+
+    it('splits large question sets into chunks of 50 with merged small remainder', () => {
+      const chunks80 = buildNavChunks(80);
+      expect(chunks80).toEqual([
+        { label: '1–50', start: 1, end: 50 },
+        { label: '51–80', start: 51, end: 80 },
+      ]);
+
+      const chunks252 = buildNavChunks(252);
+      expect(chunks252).toEqual([
+        { label: '1–50', start: 1, end: 50 },
+        { label: '51–100', start: 51, end: 100 },
+        { label: '101–150', start: 101, end: 150 },
+        { label: '151–200', start: 151, end: 200 },
+        { label: '201–252', start: 201, end: 252 },
+      ]);
     });
   });
 });

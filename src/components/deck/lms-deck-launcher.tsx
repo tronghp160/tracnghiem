@@ -26,8 +26,9 @@ import {
   LmsTableRow,
 } from '@/components/lms/lms-table';
 import { SessionSetupDialog } from './session-setup-dialog';
+import { DeckPartsSection } from './deck-parts-section';
 import { LMS_I18N, formatDateTimeVi, formatScore } from '@/lib/i18n/vi';
-import type { DeckOverview } from '@/lib/services/study-service';
+import type { DeckOverview, DeckPartsOverview } from '@/lib/services/study-service';
 import type { SessionMode } from '@/lib/validation/study';
 
 export interface PastAttemptItem {
@@ -48,6 +49,7 @@ export interface LmsDeckLauncherProps {
   overview: DeckOverview;
   pastAttempts: PastAttemptItem[];
   highestScore: string | null;
+  initialPartsOverview?: DeckPartsOverview;
 }
 
 function formatModeName(mode: string): string {
@@ -70,6 +72,7 @@ export function LmsDeckLauncher({
   overview,
   pastAttempts,
   highestScore,
+  initialPartsOverview,
 }: LmsDeckLauncherProps) {
   const router = useRouter();
   const [setup, setSetup] = useState<{ mode: SessionMode; chapterIds: string[] } | null>(null);
@@ -184,7 +187,10 @@ export function LmsDeckLauncher({
         </div>
       </Block>
 
-      {/* 2. Khối Các chương (Appendix A.5) */}
+      {/* 2. Khối Lộ trình học theo phần (Chia nhỏ bộ đề nhiều câu) */}
+      <DeckPartsSection deckId={deckId} initialPartsOverview={initialPartsOverview} />
+
+      {/* 3. Khối Các chương (Appendix A.5) */}
       <Block title="Các chương" className="space-y-4">
         <div className="overflow-x-auto rounded border border-[var(--lms-border)]">
           <LmsTable>

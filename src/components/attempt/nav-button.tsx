@@ -52,8 +52,9 @@ export function NavButton({
       onClick={onClick}
       aria-label={ariaLabel}
       data-state={dataState}
+      data-slot={slot}
       className={cn(
-        'group relative flex h-10 w-full flex-col overflow-hidden rounded-[3px] border bg-white transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--lms-primary)]',
+        'group relative flex h-[34px] w-full flex-col overflow-hidden rounded-[3px] border bg-white transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--lms-primary)]',
         isCurrent ? 'border-2 border-[#111827] shadow-xs' : 'border-[var(--lms-border-strong)] hover:border-[#4B5563]',
         className,
       )}
@@ -61,8 +62,8 @@ export function NavButton({
       {/* Top half: Slot number */}
       <div
         className={cn(
-          'flex h-1/2 w-full items-center justify-center text-[12px] leading-none',
-          isCurrent ? 'font-bold text-[#111827]' : 'font-medium text-[var(--lms-text)]',
+          'flex h-[55%] w-full items-center justify-center text-[11px] font-semibold leading-none',
+          isCurrent ? 'font-bold text-[#111827]' : 'text-[var(--lms-text)]',
         )}
       >
         {slot}
@@ -71,7 +72,7 @@ export function NavButton({
       {/* Bottom half: Status strip */}
       <div
         className={cn(
-          'h-1/2 w-full border-t border-[var(--lms-border)] transition-colors',
+          'h-[45%] w-full border-t border-[var(--lms-border)] transition-colors',
           bottomFill,
         )}
       />
@@ -79,7 +80,7 @@ export function NavButton({
       {/* Red flag corner triangle */}
       {flagged && (
         <span
-          className="pointer-events-none absolute top-0 right-0 h-0 w-0 border-t-[10px] border-t-[var(--lms-flag)] border-l-[10px] border-l-transparent"
+          className="pointer-events-none absolute top-0 right-0 h-0 w-0 border-t-[9px] border-t-[var(--lms-flag)] border-l-[9px] border-l-transparent"
           aria-hidden
         />
       )}

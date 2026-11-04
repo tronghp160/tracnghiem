@@ -1,0 +1,364 @@
+'use client';
+
+import { useState, useTransition } from 'react';
+import { useRouter } from 'next/navigation';
+import { toast } from 'sonner';
+import { CheckCircle2, Clock, Play, RotateCcw, Timer, Loader2 } from 'lucide-react';
+import { Block } from '@/components/lms/block';
+import { LmsButton } from '@/components/lms/lms-button';
+import {
+  LmsTable,
+  LmsTableBody,
+  LmsTableCell,
+  LmsTableHead,
+  LmsTableHeaderCell,
+  LmsTableRow,
+} from '@/components/lms/lms-table';
+import { Progress } from '@/components/ui/progress';
+import { startSession, getDeckParts } from '@/actions/study';
+import type { DeckPartItem, DeckPartsOverview } from '@/lib/services/study-service';
+import { cn } from '@/lib/utils';
+
+const PRESET_BATCH_SIZES = [10, 20, 25, 30, 50];
+
+interface DeckPartsSectionProps {
+  deckId: string;
+  initialPartsOverview?: DeckPartsOverview;
+}
+
+export function DeckPartsSection({ deckId, initialPartsOverview }: DeckPartsSectionProps) {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+
+  const [batchSize, setBatchSize] = useState<number>(() => {
+    if (typeof window !== 'undefined') {
+      const saved =
+        window.localStorage.getItem(`onnhanh:batch-size:${deckId}`) ||
+        window.localStorage.getItem('onnhanh:preferred-batch-size');
+      if (saved) {
+        const parsed = parseInt(saved, 10);
+        if (!isNaN(parsed) && parsed >= 5 && parsed <= 500) {
+          return parsed;
+        }
+      }
+    }
+    return initialPartsOverview?.batchSize ?? 25;
+  });
+
+  const [customInput, setCustomInput] = useState<string>('');
+  const [isCustomMode, setIsCustomMode] = useState<boolean>(
+    !PRESET_BATCH_SIZES.includes(initialPartsOverview?.batchSize ?? 25),
+  );
+
+  const [fetchedOverview, setFetchedOverview] = useState<DeckPartsOverview | null>(null);
+  const [startingPart, setStartingPart] = useState<{ partIndex: number; mode: string } | null>(null);
+
+  const overview =
+    fetchedOverview && fetchedOverview.batchSize === batchSize
+      ? fetchedOverview
+      : initialPartsOverview && initialPartsOverview.batchSize === batchSize
+        ? initialPartsOverview
+        : fetchedOverview ?? initialPartsOverview;
+
+  function changeBatchSize(newSize: number) {
+    setBatchSize(newSize);
+    if (initialPartsOverview && initialPartsOverview.batchSize === newSize) {
+      return;
+    }
+    startTransition(async () => {
+      try {
+        const res = await getDeckParts(deckId, newSize);
+        if (res.ok && res.data) {
+          setFetchedOverview(res.data);
+        }
+      } catch (err) {
+        console.error('Lỗi tải danh sách phần học:', err);
+      }
+    });
+  }
+
+  function handleSelectBatchSize(size: number) {
+    setIsCustomMode(false);
+    changeBatchSize(size);
+    try {
+      window.localStorage.setItem(`onnhanh:batch-size:${deckId}`, size.toString());
+      window.localStorage.setItem('onnhanh:preferred-batch-size', size.toString());
+    } catch {
+      // Private mode fallback
+    }
+  }
+
+  function handleApplyCustom() {
+    const parsed = parseInt(customInput.trim(), 10);
+    if (isNaN(parsed) || parsed < 5 || parsed > 500) {
+      toast.error('Vui lòng nhập số câu từ 5 đến 500');
+      return;
+    }
+    changeBatchSize(parsed);
+    try {
+      window.localStorage.setItem(`onnhanh:batch-size:${deckId}`, parsed.toString());
+      window.localStorage.setItem('onnhanh:preferred-batch-size', parsed.toString());
+    } catch {
+      // Private mode fallback
+    }
+  }
+
+  async function handleStartPart(part: DeckPartItem, mode: 'practice' | 'exam') {
+    setStartingPart({ partIndex: part.partIndex, mode });
+    try {
+      const modeName = mode === 'exam' ? 'Thi thử' : 'Luyện tập';
+      const title = `${part.title} · ${modeName}`;
+
+      const res = await startSession(deckId, {
+        mode,
+        questionIds: part.questionIds,
+        title,
+        shuffleQuestions: mode === 'exam',
+        shuffleOptions: false,
+        timeLimitMinutes: mode === 'exam' ? Math.max(1, Math.round(part.totalQuestions * 1.5)) : null,
+      });
+
+      if (!res.ok) {
+        toast.error(res.error || 'Không thể bắt đầu phần học');
+        setStartingPart(null);
+        return;
+      }
+
+      router.push(`/decks/${deckId}/attempts/${res.data.sessionId}?page=0`);
+    } catch {
+      toast.error('Lỗi kết nối khi bắt đầu');
+      setStartingPart(null);
+    }
+  }
+
+  if (!overview || overview.totalQuestions <= 10) {
+    return null;
+  }
+
+  return (
+    <Block
+      title={`Lộ trình học theo phần (Chia nhỏ ${overview.totalQuestions} câu)`}
+      className="space-y-4"
+    >
+      {/* Sub-header & batch size selector */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--lms-border)] pb-3 text-xs">
+        <div className="text-[var(--lms-text-muted)]">
+          Chia nhỏ bộ đề thành các mục vừa sức (10, 20, 25, 30 câu...) để ôn tập tuần tự, không bị ngợp.
+        </div>
+
+        {/* Batch size selector */}
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <span className="font-medium text-[var(--lms-text)]">Mỗi phần:</span>
+          {PRESET_BATCH_SIZES.map((size) => {
+            const isSelected = !isCustomMode && batchSize === size;
+            return (
+              <button
+                key={size}
+                type="button"
+                onClick={() => handleSelectBatchSize(size)}
+                className={cn(
+                  'rounded px-2.5 py-1 text-xs font-medium transition-colors',
+                  isSelected
+                    ? 'bg-[var(--lms-primary)] text-white shadow-xs'
+                    : 'border border-[var(--lms-border)] bg-white text-[var(--lms-text)] hover:bg-slate-50'
+                )}
+              >
+                {size} câu
+              </button>
+            );
+          })}
+
+          <button
+            type="button"
+            onClick={() => setIsCustomMode(true)}
+            className={cn(
+              'rounded px-2.5 py-1 text-xs font-medium transition-colors',
+              isCustomMode
+                ? 'bg-[var(--lms-primary)] text-white shadow-xs'
+                : 'border border-[var(--lms-border)] bg-white text-[var(--lms-text)] hover:bg-slate-50'
+            )}
+          >
+            Tùy chỉnh
+          </button>
+
+          {isCustomMode && (
+            <div className="flex items-center gap-1">
+              <input
+                type="number"
+                min="5"
+                max="500"
+                value={customInput}
+                onChange={(e) => setCustomInput(e.target.value)}
+                placeholder="Số câu..."
+                className="h-7 w-20 rounded border border-[var(--lms-border)] px-2 text-xs focus:border-[var(--lms-primary)] focus:outline-none"
+                onKeyDown={(e) => e.key === 'Enter' && handleApplyCustom()}
+              />
+              <LmsButton
+                variant="secondary"
+                size="sm"
+                onClick={handleApplyCustom}
+                className="h-7 px-2 text-xs"
+              >
+                Áp dụng
+              </LmsButton>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Parts Table */}
+      <div className="relative overflow-x-auto rounded border border-[var(--lms-border)]">
+        {isPending && (
+          <div className="absolute inset-0 z-10 flex items-center justify-center bg-white/70 backdrop-blur-xs">
+            <Loader2 className="size-6 animate-spin text-[var(--lms-primary)]" />
+          </div>
+        )}
+
+        <LmsTable>
+          <LmsTableHead>
+            <LmsTableRow>
+              <LmsTableHeaderCell className="text-left">Phần học</LmsTableHeaderCell>
+              <LmsTableHeaderCell className="w-24 text-center">Số câu</LmsTableHeaderCell>
+              <LmsTableHeaderCell className="w-40 text-center">Tiến độ</LmsTableHeaderCell>
+              <LmsTableHeaderCell className="w-28 text-center">Tỉ lệ đúng</LmsTableHeaderCell>
+              <LmsTableHeaderCell className="w-32 text-center">Trạng thái</LmsTableHeaderCell>
+              <LmsTableHeaderCell className="w-44 text-right">Hành động</LmsTableHeaderCell>
+            </LmsTableRow>
+          </LmsTableHead>
+          <LmsTableBody>
+            {overview.parts.map((part) => {
+              const donePct =
+                part.totalQuestions > 0
+                  ? Math.round((part.answeredCount / part.totalQuestions) * 100)
+                  : 0;
+              const correctPct =
+                part.answeredCount > 0
+                  ? Math.round((part.correctCount / part.answeredCount) * 100)
+                  : 0;
+
+              const isStartingThis = startingPart?.partIndex === part.partIndex;
+
+              return (
+                <LmsTableRow key={part.partIndex}>
+                  {/* Title */}
+                  <LmsTableCell className="font-medium text-[var(--lms-text)]">
+                    <span className="font-semibold text-[var(--lms-primary)]">
+                      {part.title}
+                    </span>
+                  </LmsTableCell>
+
+                  {/* Question count */}
+                  <LmsTableCell className="text-center text-[var(--lms-text-muted)]">
+                    {part.totalQuestions}
+                  </LmsTableCell>
+
+                  {/* Progress */}
+                  <LmsTableCell className="text-center">
+                    <div className="flex flex-col items-center gap-1">
+                      <span className="text-xs text-[var(--lms-text-muted)]">
+                        {part.answeredCount}/{part.totalQuestions} ({donePct}%)
+                      </span>
+                      <Progress value={donePct} className="h-1.5 w-28" />
+                    </div>
+                  </LmsTableCell>
+
+                  {/* Accuracy */}
+                  <LmsTableCell className="text-center">
+                    {part.answeredCount > 0 ? (
+                      <span
+                        className={cn(
+                          'font-semibold',
+                          correctPct >= 80 ? 'text-green-700' : 'text-[var(--lms-text)]'
+                        )}
+                      >
+                        {correctPct}%
+                      </span>
+                    ) : (
+                      <span className="text-[var(--lms-text-muted)]">—</span>
+                    )}
+                  </LmsTableCell>
+
+                  {/* Status Badge */}
+                  <LmsTableCell className="text-center">
+                    {part.status === 'completed' ? (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-green-200 bg-green-50 px-2.5 py-0.5 text-[11px] font-semibold text-green-700">
+                        <CheckCircle2 className="size-3" />
+                        Đã xong
+                      </span>
+                    ) : part.status === 'in_progress' ? (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700">
+                        <Clock className="size-3" />
+                        Đang học
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-medium text-slate-500">
+                        Chưa học
+                      </span>
+                    )}
+                  </LmsTableCell>
+
+                  {/* Action buttons */}
+                  <LmsTableCell className="text-right">
+                    <div className="flex items-center justify-end gap-1.5">
+                      <LmsButton
+                        variant={
+                          part.status === 'in_progress'
+                            ? 'primary'
+                            : part.status === 'completed'
+                              ? 'secondary'
+                              : 'primary'
+                        }
+                        size="sm"
+                        onClick={() => handleStartPart(part, 'practice')}
+                        disabled={isStartingThis}
+                        className="h-8 gap-1 px-3 text-xs font-semibold"
+                        title="Học luyện tập có chấm câu tức thì"
+                      >
+                        {isStartingThis && startingPart?.mode === 'practice' ? (
+                          <Loader2 className="size-3 animate-spin" />
+                        ) : part.status === 'completed' ? (
+                          <>
+                            <RotateCcw className="size-3" />
+                            <span>Làm lại</span>
+                          </>
+                        ) : part.status === 'in_progress' ? (
+                          <>
+                            <Play className="size-3 fill-current" />
+                            <span>Tiếp tục</span>
+                          </>
+                        ) : (
+                          <>
+                            <Play className="size-3 fill-current" />
+                            <span>Luyện tập</span>
+                          </>
+                        )}
+                      </LmsButton>
+
+                      <LmsButton
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => handleStartPart(part, 'exam')}
+                        disabled={isStartingThis}
+                        className="h-8 gap-1 px-2.5 text-xs text-indigo-700 hover:border-indigo-300 hover:bg-indigo-50"
+                        title="Thi thử tính giờ riêng cho phần này"
+                      >
+                        {isStartingThis && startingPart?.mode === 'exam' ? (
+                          <Loader2 className="size-3 animate-spin" />
+                        ) : (
+                          <>
+                            <Timer className="size-3 text-indigo-600" />
+                            <span>Thi</span>
+                          </>
+                        )}
+                      </LmsButton>
+                    </div>
+                  </LmsTableCell>
+                </LmsTableRow>
+              );
+            })}
+          </LmsTableBody>
+        </LmsTable>
+      </div>
+    </Block>
+  );
+}

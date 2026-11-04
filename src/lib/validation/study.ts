@@ -14,6 +14,17 @@ export const startSessionSchema = z.object({
   timeLimitMinutes: z.number().int().min(1).max(600).nullable().default(null),
   /** redo the wrong / unanswered questions of a finished session */
   fromSessionId: uuid.optional(),
+  /** custom session title, e.g. "Phần 1: Câu 1 – 25" */
+  title: z.string().max(255).optional(),
+  /** explicit list of question IDs to study (e.g. for batch/part study) */
+  questionIds: z.array(uuid).max(5000).optional(),
+  /** natural order question range (1-based from and to) */
+  range: z
+    .object({
+      from: z.number().int().min(1),
+      to: z.number().int().min(1),
+    })
+    .optional(),
 });
 
 export const submitAnswerSchema = z.object({

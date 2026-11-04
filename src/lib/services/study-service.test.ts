@@ -18,6 +18,7 @@ import { finalize } from './review-service';
 import {
   finishSession,
   getDeckOverview,
+  getDeckPartsOverview,
   getResults,
   getSessionView,
   startSession,
@@ -302,5 +303,55 @@ describe('stars and deck overview', () => {
     expect(await db.select().from(studySessions).where(eq(studySessions.id, sessionId))).toHaveLength(0);
     expect(await db.select().from(sessionAnswers).where(eq(sessionAnswers.sessionId, sessionId))).toHaveLength(0);
     expect(await db.select().from(userQuestionStats).where(and(eq(userQuestionStats.userId, userId)))).toHaveLength(0);
+  });
+
+  it('splits deck questions into parts and tracks progress per part', async () => {
+    const userId = await makeUser();
+    const { deckId } = await readyDeck(userId);
+    const partsOverview = await getDeckPartsOverview(userId, deckId, 3);
+    expect(partsOverview.totalQuestions).toBe(8);
+    expect(partsOverview.batchSize).toBe(3);
+    expect(partsOverview.parts).toHaveLength(3);
+    expect(partsOverview.parts[0]).toMatchObject({
+      partIndex: 1,
+      fromQuestion: 1,
+      toQuestion: 3,
+      totalQuestions: 3,
+      answeredCount: 0,
+      correctCount: 0,
+      status: 'not_started',
+    });
+    expect(partsOverview.parts[2]).toMatchObject({
+      partIndex: 3,
+      fromQuestion: 7,
+      toQuestion: 8,
+      totalQuestions: 2,
+      status: 'not_started',
+    });
+
+    // Start session for Part 1
+    const part1 = partsOverview.parts[0];
+    const sessionRes = await startSession(userId, deckId, {
+      mode: 'practice',
+      questionIds: part1.questionIds,
+      title: 'Phần 1: Câu 1 – 3',
+    });
+    expect(sessionRes.total).toBe(3);
+    const sessionView = await getSessionView(userId, sessionRes.sessionId);
+    expect(sessionView.questions).toHaveLength(3);
+
+    // Answer 2 questions in Part 1 (one correct B, one wrong A)
+    await submitAnswer(userId, { sessionId: sessionRes.sessionId, questionId: sessionView.questions[0].id, chosenKey: 'B' });
+    await submitAnswer(userId, { sessionId: sessionRes.sessionId, questionId: sessionView.questions[1].id, chosenKey: 'A' });
+    await finishSession(userId, sessionRes.sessionId);
+
+    // Recheck parts overview
+    const updated = await getDeckPartsOverview(userId, deckId, 3);
+    expect(updated.parts[0]).toMatchObject({
+      partIndex: 1,
+      answeredCount: 2,
+      correctCount: 1,
+      status: 'in_progress',
+    });
   });
 });

@@ -7,7 +7,7 @@ import { Progress } from '@/components/ui/progress';
 import { getOwnedDeck } from '@/lib/queries/decks';
 import { getDeckAttempts } from '@/lib/queries/attempt';
 import { requireUser } from '@/lib/session';
-import { getDeckOverview } from '@/lib/services/study-service';
+import { getDeckOverview, getDeckPartsOverview } from '@/lib/services/study-service';
 import { LMS_I18N } from '@/lib/i18n/vi';
 
 export const dynamic = 'force-dynamic';
@@ -31,9 +31,10 @@ export default async function DeckPage({ params }: { params: Promise<{ deckId: s
   const deck = await getOwnedDeck(user.id, deckId);
   if (!deck) notFound();
 
-  const [overview, attemptsData] = await Promise.all([
+  const [overview, attemptsData, partsOverview] = await Promise.all([
     getDeckOverview(user.id, deck.id),
     getDeckAttempts(deck.id, user.id, 1, 10),
+    deck.status === 'ready' ? getDeckPartsOverview(user.id, deck.id, 25) : Promise.resolve(undefined),
   ]);
 
   const donePct = overview.total > 0 ? Math.round((overview.answered / overview.total) * 100) : 0;
@@ -95,6 +96,7 @@ export default async function DeckPage({ params }: { params: Promise<{ deckId: s
           overview={overview}
           pastAttempts={attemptsData.attempts}
           highestScore={attemptsData.highestScore}
+          initialPartsOverview={partsOverview}
         />
       )}
     </div>

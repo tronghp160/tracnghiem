@@ -7,9 +7,8 @@ import { toast } from 'sonner';
 import { Check, Flag, Loader2, Star, Wrench, X } from 'lucide-react';
 import { startAttemptAction } from '@/actions/attempt';
 import { toggleStar } from '@/actions/study';
-import { Block } from '@/components/lms/block';
 import { LmsButton } from '@/components/lms/lms-button';
-import { NavButton } from './nav-button';
+import { NavigationBlock } from './navigation-block';
 import { QuickFixDialog } from '@/components/study/quick-fix-dialog';
 import { LMS_I18N, formatDateTimeVi, formatDurationVi, formatScore } from '@/lib/i18n/vi';
 import { cn } from '@/lib/utils';
@@ -435,33 +434,25 @@ export function ReviewClient({
 
         {/* Right Column: Navigation Sidebar (sticky) */}
         <aside className="hidden space-y-4 lg:sticky lg:top-4 lg:block" aria-label="Bảng điều hướng xem lại">
-          <Block title={LMS_I18N.quizNavigation} className="space-y-4">
-            <div className="grid grid-cols-7 gap-1.5">
-              {navItems.map((item) => (
-                <NavButton
-                  key={item.slot}
-                  slot={item.slot}
-                  answered={item.answered}
-                  flagged={item.flagged}
-                  checked={true}
-                  isCorrect={item.isCorrect}
-                  onClick={() => {
-                    const el = document.getElementById(`q${item.slot}`);
-                    if (el) el.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                />
-              ))}
-            </div>
-
-            <div className="border-t border-[var(--lms-border)] pt-3 text-xs">
-              <Link
-                href={`/decks/${deck.id}`}
-                className="text-sm font-medium text-[var(--lms-primary)] hover:underline"
-              >
-                {LMS_I18N.finishReview}
-              </Link>
-            </div>
-          </Block>
+          <NavigationBlock
+            items={navItems}
+            currentSlots={[]}
+            onSelectSlot={(slot) => {
+              const el = document.getElementById(`q${slot}`);
+              if (el) el.scrollIntoView({ behavior: 'smooth' });
+            }}
+            columns={7}
+            footer={
+              <div className="border-t border-[var(--lms-border)] pt-3 text-xs">
+                <Link
+                  href={`/decks/${deck.id}`}
+                  className="text-sm font-medium text-[var(--lms-primary)] hover:underline"
+                >
+                  {LMS_I18N.finishReview}
+                </Link>
+              </div>
+            }
+          />
         </aside>
       </div>
 
