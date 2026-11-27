@@ -85,9 +85,14 @@ async function bulkReorder(
 }
 
 /** Applies an edit patch from the review screen, then recomputes the stored issues. */
-export async function applyReviewPatch(userId: string, deckId: string, raw: unknown) {
+export async function applyReviewPatch(
+  userId: string,
+  deckId: string,
+  raw: unknown,
+  opts: { asAdmin?: boolean } = {},
+) {
   const patch: ReviewPatchInput = reviewPatchSchema.parse(raw);
-  const deck = await assertDeckOwner(userId, deckId);
+  const deck = await assertDeckOwner(userId, deckId, opts);
 
   await db.transaction(async (tx) => {
     const chapterIds = new Set(
@@ -162,8 +167,14 @@ export async function applyReviewPatch(userId: string, deckId: string, raw: unkn
   return { questionCount: Number(n) };
 }
 
-export async function setChapterVerifiedFor(userId: string, deckId: string, chapterId: string, verified: boolean) {
-  const deck = await assertDeckOwner(userId, deckId);
+export async function setChapterVerifiedFor(
+  userId: string,
+  deckId: string,
+  chapterId: string,
+  verified: boolean,
+  opts: { asAdmin?: boolean } = {},
+) {
+  const deck = await assertDeckOwner(userId, deckId, opts);
   await db
     .update(chapters)
     .set({ verified })
@@ -171,9 +182,14 @@ export async function setChapterVerifiedFor(userId: string, deckId: string, chap
 }
 
 /** Marks a deck as ready. Refuses while questions still have errors unless they are excluded. */
-export async function finalize(userId: string, deckId: string, raw: unknown) {
+export async function finalize(
+  userId: string,
+  deckId: string,
+  raw: unknown,
+  opts: { asAdmin?: boolean } = {},
+) {
   const { excludeErrored } = finalizeSchema.parse(raw ?? {});
-  const deck = await assertDeckOwner(userId, deckId);
+  const deck = await assertDeckOwner(userId, deckId, opts);
   await recomputeDeckIssues(deck.id);
 
   const rows = await db

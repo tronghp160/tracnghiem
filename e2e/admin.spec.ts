@@ -161,4 +161,33 @@ test.describe('admin area', () => {
     await expect(admin.getByText('Không có người dùng nào khớp.')).toBeVisible();
     await ctx.close();
   });
+
+  test('user 360 profile, impersonation banner, sessions monitor and audit logs work end-to-end', async ({
+    page,
+    browser,
+  }) => {
+    const email = await register(page, { name: 'Học Viên Giám Sát 360' });
+    const ctx = await browser.newContext();
+    const admin = await ctx.newPage();
+    await asAdmin(admin);
+
+    await admin.goto(`/admin/users?q=${encodeURIComponent(email)}`);
+    await admin.getByRole('link', { name: 'Học Viên Giám Sát 360' }).click();
+    await expect(admin.getByRole('heading', { name: 'Học Viên Giám Sát 360' })).toBeVisible();
+    await expect(admin.getByText('Thiết bị & Phiên đăng nhập', { exact: false })).toBeVisible();
+
+    // Impersonate and return to admin
+    await admin.getByTestId('impersonate-user-btn').click();
+    await expect(admin.getByTestId('impersonation-banner')).toContainText('Học Viên Giám Sát 360');
+    await admin.getByRole('button', { name: /Thoát & Về Quản trị/ }).click();
+    await expect(admin.getByRole('heading', { name: 'Học Viên Giám Sát 360' })).toBeVisible();
+
+    // Visit live sessions & audit logs
+    await admin.goto('/admin/sessions');
+    await expect(admin.getByRole('heading', { name: /Phòng thi & Lượt làm bài/ })).toBeVisible();
+    await admin.goto('/admin/audit-logs');
+    await expect(admin.getByRole('heading', { name: /Nhật ký quản trị/ })).toBeVisible();
+    await expect(admin.getByTestId('audit-log-row').first()).toBeVisible();
+    await ctx.close();
+  });
 });

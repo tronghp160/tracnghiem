@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { DeckAdminControls } from '@/components/admin/deck-admin-client';
 import { QuestionsPreview } from '@/components/admin/questions-preview';
 import { getDeckDetail } from '@/lib/services/admin-service';
 import { loadReviewData } from '@/lib/services/review-service';
 import { markingLabel } from '@/lib/parser';
 
-export const metadata: Metadata = { title: 'Quản trị — Chi tiết bộ đề' };
+export const metadata: Metadata = { title: 'Quản trị — Chi tiết & Chỉnh sửa Bộ đề' };
 export const dynamic = 'force-dynamic';
 
 export default async function AdminDeckDetailPage({ params }: { params: Promise<{ deckId: string }> }) {
@@ -18,20 +19,58 @@ export default async function AdminDeckDetailPage({ params }: { params: Promise<
     notFound();
   }
   if (!detail) notFound();
-  const { deck, chapters } = detail;
+  const { deck, chapters, analytics } = detail;
   const data = await loadReviewData(deck.id);
   const summary = deck.parseSummary;
 
   return (
     <>
-      <Link href="/admin/decks" className="text-sm text-blue-700 hover:underline">
+      <Link href="/admin/decks" className="inline-block text-sm text-blue-700 hover:underline">
         ← Danh sách bộ đề
       </Link>
-      <h1 className="text-2xl font-bold">{deck.title}</h1>
-      <p className="text-slate-600">
-        Của {deck.ownerName} ({deck.ownerEmail}) · {deck.questionCount} câu · {chapters.length} chương ·{' '}
-        {deck.status === 'ready' ? 'sẵn sàng' : 'nháp'} · tạo {deck.createdAt.toLocaleDateString('vi-VN')}
-      </p>
+      <div>
+        <h1 className="text-2xl font-bold">{deck.title}</h1>
+        <p className="text-slate-600">
+          Của{' '}
+          <Link href={`/admin/users/${deck.ownerId}`} className="font-medium text-blue-700 hover:underline">
+            {deck.ownerName} ({deck.ownerEmail})
+          </Link>{' '}
+          · {deck.questionCount} câu · {chapters.length} chương ·{' '}
+          {deck.status === 'ready' ? 'sẵn sàng' : 'nháp'} · tạo {deck.createdAt.toLocaleDateString('vi-VN')}
+        </p>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="rounded-2xl border bg-white p-3.5">
+          <p className="text-xs text-slate-500">Tổng câu hợp lệ</p>
+          <p className="mt-1 text-2xl font-bold tabular-nums">{deck.questionCount}</p>
+        </div>
+        <div className="rounded-2xl border bg-white p-3.5">
+          <p className="text-xs text-slate-500">Tổng lượt làm bài</p>
+          <p className="mt-1 text-2xl font-bold tabular-nums">{analytics.totalAttempts}</p>
+        </div>
+        <div className="rounded-2xl border bg-white p-3.5">
+          <p className="text-xs text-slate-500">Số học viên tham gia</p>
+          <p className="mt-1 text-2xl font-bold tabular-nums">{analytics.uniqueStudents}</p>
+        </div>
+        <div className="rounded-2xl border bg-white p-3.5">
+          <p className="text-xs text-slate-500">Điểm trung bình</p>
+          <p className="mt-1 text-2xl font-bold tabular-nums">
+            {analytics.avgScoreOn10 !== null ? `${analytics.avgScoreOn10.toFixed(2)}/10` : '—'}
+          </p>
+        </div>
+      </div>
+
+      <DeckAdminControls
+        deck={{
+          id: deck.id,
+          title: deck.title,
+          subject: deck.subject,
+          status: deck.status,
+          visibility: deck.visibility,
+          ownerEmail: deck.ownerEmail,
+        }}
+      />
 
       <section className="rounded-2xl border bg-white p-4" aria-labelledby="summary-title">
         <h2 id="summary-title" className="mb-2 font-semibold">
@@ -68,7 +107,25 @@ export default async function AdminDeckDetailPage({ params }: { params: Promise<
         ) : null}
       </section>
 
-      <QuestionsPreview data={data} />
+      {analytics.hardestQuestions.length > 0 ? (
+        <section className="rounded-2xl border bg-white p-4">
+          <h2 className="mb-2 font-semibold">Các câu hỏi nhiều người làm sai nhất trong bộ đề này</h2>
+          <ul className="divide-y text-sm">
+            {analytics.hardestQuestions.map((hq) => (
+              <li key={hq.questionId} className="flex items-start justify-between gap-3 py-2">
+                <span className="text-slate-800">
+                  <b>Câu {hq.originalNumber ?? '?'}.</b> {hq.stem}
+                </span>
+                <span className="shrink-0 text-xs font-semibold text-red-600">
+                  Sai {hq.answered - hq.correct}/{hq.answered} lần
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      <QuestionsPreview deckId={deck.id} data={data} />
     </>
   );
 }

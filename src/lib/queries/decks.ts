@@ -42,14 +42,11 @@ export async function listDecksWithProgress(userId: string): Promise<DeckListIte
   return rows.map((r) => ({ ...r, answered: Number(r.answered), correct: Number(r.correct) }));
 }
 
-/** Deck owned by `userId`, or null (also for malformed ids). */
-export async function getOwnedDeck(userId: string, deckId: string) {
+/** Deck owned by `userId` (or any deck when `opts.asAdmin` is true), or null (also for malformed ids). */
+export async function getOwnedDeck(userId: string, deckId: string, opts: { asAdmin?: boolean } = {}) {
   if (!uuid.safeParse(deckId).success) return null;
-  const [deck] = await db
-    .select()
-    .from(decks)
-    .where(and(eq(decks.id, deckId), eq(decks.ownerId, userId)))
-    .limit(1);
+  const where = opts.asAdmin ? eq(decks.id, deckId) : and(eq(decks.id, deckId), eq(decks.ownerId, userId));
+  const [deck] = await db.select().from(decks).where(where).limit(1);
   return deck ?? null;
 }
 

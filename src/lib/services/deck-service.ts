@@ -24,14 +24,11 @@ export function parseDeckId(deckId: unknown): string {
   return r.data;
 }
 
-/** Loads a deck owned by the user, or throws a friendly error. */
-export async function assertDeckOwner(userId: string, deckId: string) {
+/** Loads a deck owned by the user (or any deck when `opts.asAdmin` is true), or throws a friendly error. */
+export async function assertDeckOwner(userId: string, deckId: string, opts: { asAdmin?: boolean } = {}) {
   const id = parseDeckId(deckId);
-  const [deck] = await db
-    .select()
-    .from(decks)
-    .where(and(eq(decks.id, id), eq(decks.ownerId, userId)))
-    .limit(1);
+  const where = opts.asAdmin ? eq(decks.id, id) : and(eq(decks.id, id), eq(decks.ownerId, userId));
+  const [deck] = await db.select().from(decks).where(where).limit(1);
   if (!deck) throw new ActionError('Không tìm thấy bộ đề.');
   return deck;
 }

@@ -15,19 +15,40 @@ import { verifyPassword } from 'better-auth/crypto';
 import { db } from '@/lib/db';
 import { account, decks, importLogs, questionReports, session, studySessions, user } from '@/lib/db/schema';
 import {
+  adminCloneDeck,
+  adminCreateQuestion,
   adminDeleteDeck,
+  adminDeleteQuestion,
+  adminDeleteStudySession,
+  adminExtendSessionTime,
+  adminForceSubmitSession,
+  adminRenameChapter,
   adminStats,
+  adminTransferDeck,
+  adminUpdateDeck,
+  adminUpdateQuestion,
   banUser,
+  buildDeckDocxBuffer,
+  createUserByAdmin,
   deleteUser,
+  getAdminLeaderboards,
+  getAdminStudySessionDetail,
   getDeckDetail,
+  getLiveActivityFeed,
+  getUser360Detail,
+  listAdminStudySessions,
   listAllReports,
+  listAuditLogs,
   listDecks,
   listImportLogs,
   listUsers,
   resetUserPassword,
+  revokeAllUserSessions,
+  revokeUserSession,
   setUserRole,
   unbanUser,
   updateSettings,
+  updateUserByAdmin,
 } from './admin-service';
 import { createDraft } from './deck-service';
 import { createReport, quickFixAnswer } from './question-service';
@@ -220,12 +241,31 @@ describe('decks, reports, logs, settings, stats', () => {
       max_decks_per_user: 5,
       max_questions_per_deck: 500,
       max_file_mb: 8,
+      announcement_banner: 'Lịch bảo trì lúc 23:00',
+      announcement_tone: 'warning',
+      maintenance_mode: true,
     });
-    expect(saved).toEqual({ registration_open: false, max_decks_per_user: 5, max_questions_per_deck: 500, max_file_mb: 8 });
+    expect(saved).toEqual({
+      registration_open: false,
+      max_decks_per_user: 5,
+      max_questions_per_deck: 500,
+      max_file_mb: 8,
+      announcement_banner: 'Lịch bảo trì lúc 23:00',
+      announcement_tone: 'warning',
+      maintenance_mode: true,
+    });
     expect(await getAllSettings()).toEqual(saved);
     await expect(updateSettings(admin, { ...saved, max_file_mb: 0 })).rejects.toThrow();
     await expect(updateSettings(admin, { ...saved, registration_open: 'yes' })).rejects.toThrow();
-    await updateSettings(admin, { registration_open: true, max_decks_per_user: 30, max_questions_per_deck: 3000, max_file_mb: 15 });
+    await updateSettings(admin, {
+      registration_open: true,
+      max_decks_per_user: 30,
+      max_questions_per_deck: 3000,
+      max_file_mb: 15,
+      announcement_banner: '',
+      announcement_tone: 'info',
+      maintenance_mode: false,
+    });
   });
 
   it('computes the dashboard numbers', async () => {
@@ -246,3 +286,143 @@ async function countOlderThan7d() {
   const cutoff14 = Date.now() - 14 * 86_400_000;
   return rows.filter((r) => r.startedAt.getTime() < cutoff7 && r.startedAt.getTime() >= cutoff14).length;
 }
+
+describe('super-admin 360 capabilities', () => {
+  it('creates users, updates profiles, bans with expiry, inspects user 360 and revokes device sessions', async () => {
+    const admin = await makeAdmin();
+    const { userId } = await createUserByAdmin(admin, {
+      name: 'Sinh Viên D24',
+      email: 'sv-d24@360.test',
+      password: 'Password123!',
+      role: 'user',
+      emailVerified: true,
+    });
+
+    await expect(
+      createUserByAdmin(admin, {
+        name: 'Dup',
+        email: 'SV-D24@360.test',
+        password: 'Password123!',
+      }),
+    ).rejects.toThrow('đã được sử dụng');
+
+    await updateUserByAdmin(admin, userId, { name: 'Sinh Viên D24 Đã Sửa', emailVerified: false });
+    await resetUserPassword(admin, userId, 'CustomPass999');
+    const [acc] = await db.select().from(account).where(eq(account.userId, userId));
+    expect(await verifyPassword({ hash: acc.password!, password: 'CustomPass999' })).toBe(true);
+
+    const s1 = `sess-1-${Math.random()}`;
+    const s2 = `sess-2-${Math.random()}`;
+    await db.insert(session).values([
+      {
+        id: s1,
+        token: `tok-${s1}`,
+        userId,
+        ipAddress: '113.161.72.10',
+        userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0 Safari/537.36',
+        expiresAt: new Date(Date.now() + 86_400_000),
+      },
+      {
+        id: s2,
+        token: `tok-${s2}`,
+        userId,
+        ipAddress: '27.74.10.5',
+        userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Version/18.0 Mobile Safari/604.1',
+        expiresAt: new Date(Date.now() + 86_400_000),
+      },
+    ]);
+
+    const u360 = await getUser360Detail(userId);
+    expect(u360?.profile.name).toBe('Sinh Viên D24 Đã Sửa');
+    expect(u360?.sessions).toHaveLength(2);
+    expect(u360?.sessions.map((s) => s.device.deviceType).sort()).toEqual(['desktop', 'mobile']);
+
+    await revokeUserSession(admin, s1);
+    expect((await getUser360Detail(userId))?.sessions).toHaveLength(1);
+    const revAll = await revokeAllUserSessions(admin, userId);
+    expect(revAll.revokedCount).toBe(1);
+
+    await banUser(admin, userId, 'Tạm khoá kiểm tra', 24);
+    const bannedDetail = await getUser360Detail(userId);
+    expect(bannedDetail?.profile.banned).toBe(true);
+    expect(bannedDetail?.profile.banExpires).not.toBeNull();
+    await unbanUser(admin, userId);
+  });
+
+  it('manages decks, questions, chapters, cloning, ownership transfer, docx export, exam interventions and audit logs', async () => {
+    const admin = await makeAdmin();
+    const student1 = await makeUser('student1-360@x.test');
+    const student2 = await makeUser('student2-360@x.test');
+
+    const { deckId } = await createDraft(student1, draftInput({ title: 'Đề CNXH 360', chapters: [fakeChapter(0, 3)] }));
+    await finalize(student1, deckId, {});
+
+    await adminUpdateDeck(admin, deckId, { title: 'Đề CNXH Đã Duyệt', subject: 'CNXHKH', visibility: 'public' });
+    const detail = await getDeckDetail(deckId);
+    expect(detail?.deck).toMatchObject({ title: 'Đề CNXH Đã Duyệt', subject: 'CNXHKH', visibility: 'public' });
+
+    const chapterId = detail!.chapters[0].id;
+    await adminRenameChapter(admin, chapterId, 'Chương 1: Nhập môn');
+
+    const { questionId: addedQId } = await adminCreateQuestion(admin, deckId, chapterId, {
+      stem: 'Câu hỏi bổ sung bởi Admin?',
+      options: [
+        { key: 'A', text: 'Đúng' },
+        { key: 'B', text: 'Sai' },
+      ],
+      correctKeys: ['A'],
+    });
+    expect((await getDeckDetail(deckId))?.deck.questionCount).toBe(4);
+
+    await adminUpdateQuestion(admin, addedQId, {
+      stem: 'Câu hỏi bổ sung (đã chỉnh)?',
+      options: [
+        { key: 'A', text: 'Sai' },
+        { key: 'B', text: 'Đúng' },
+      ],
+      correctKeys: ['B'],
+    });
+
+    const exported = await buildDeckDocxBuffer(deckId);
+    expect(exported.buffer.byteLength).toBeGreaterThan(1000);
+    expect(exported.filename).toContain('.docx');
+
+    await adminDeleteQuestion(admin, addedQId);
+    expect((await getDeckDetail(deckId))?.deck.questionCount).toBe(3);
+
+    // Exam monitoring & interventions
+    const started = await startSession(student1, deckId, { mode: 'exam', timeLimitMinutes: 10 });
+    const view = await getSessionView(student1, started.sessionId);
+    await submitAnswer(student1, { sessionId: started.sessionId, questionId: view.questions[0].id, chosenKey: 'A' });
+
+    const activeList = await listAdminStudySessions({ state: 'in_progress', q: 'student1-360@' });
+    expect(activeList.rows.map((r) => r.id)).toContain(started.sessionId);
+
+    const extended = await adminExtendSessionTime(admin, started.sessionId, 15);
+    expect(extended.timeLimitSec).toBe(1500);
+
+    const sessDetailBefore = await getAdminStudySessionDetail(started.sessionId);
+    expect(sessDetailBefore?.items).toHaveLength(3);
+
+    const submitted = await adminForceSubmitSession(admin, started.sessionId);
+    expect(submitted.totalCount).toBe(3);
+
+    await adminDeleteStudySession(admin, started.sessionId);
+    expect(await getAdminStudySessionDetail(started.sessionId)).toBeNull();
+
+    // Transfer & clone deck
+    const transferred = await adminTransferDeck(admin, deckId, 'student2-360@x.test');
+    expect(transferred.ownerId).toBe(student2);
+
+    const cloned = await adminCloneDeck(admin, deckId);
+    expect((await getDeckDetail(cloned.deckId))?.deck.ownerId).toBe(admin);
+
+    // Persistent audit logs & live feed
+    const audits = await listAuditLogs({ q: 'transfer_deck' });
+    expect(audits.total).toBeGreaterThanOrEqual(1);
+    const feed = await getLiveActivityFeed(20);
+    expect(feed.length).toBeGreaterThan(0);
+    const boards = await getAdminLeaderboards();
+    expect(boards.topUsers.length).toBeGreaterThan(0);
+  });
+});

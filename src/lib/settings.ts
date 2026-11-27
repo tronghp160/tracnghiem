@@ -2,11 +2,16 @@ import { eq } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { appSettings } from '@/lib/db/schema';
 
+export type AnnouncementTone = 'info' | 'warning' | 'success';
+
 export interface AppSettingsShape {
   registration_open: boolean;
   max_decks_per_user: number;
   max_questions_per_deck: number;
   max_file_mb: number;
+  announcement_banner: string;
+  announcement_tone: AnnouncementTone;
+  maintenance_mode: boolean;
 }
 
 export const SETTING_DEFAULTS: AppSettingsShape = {
@@ -14,6 +19,9 @@ export const SETTING_DEFAULTS: AppSettingsShape = {
   max_decks_per_user: 30,
   max_questions_per_deck: 3000,
   max_file_mb: 15,
+  announcement_banner: '',
+  announcement_tone: 'info',
+  maintenance_mode: false,
 };
 
 export type SettingKey = keyof AppSettingsShape;
