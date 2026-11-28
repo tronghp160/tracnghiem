@@ -52,7 +52,7 @@ export function LmsHeader({ user, className }: LmsHeaderProps) {
   return (
     <header
       className={cn(
-        'sticky top-0 z-40 flex h-[44px] w-full items-center bg-[var(--lms-header,#1E3A5F)] text-white shadow-sm md:h-[56px]',
+        'sticky top-0 z-40 flex min-h-[48px] w-full items-center bg-[var(--lms-header,#1E3A5F)] pt-safe text-white shadow-sm md:min-h-[56px]',
         className,
       )}
     >

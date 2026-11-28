@@ -124,6 +124,8 @@ export function AttemptClient({
   const savePosTimerRef = useRef<NodeJS.Timeout | null>(null);
   // Debounced save answer timers per question
   const saveTimersRef = useRef<Record<string, NodeJS.Timeout>>({});
+  // Mobile horizontal swipe tracking
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   // Monitor online status
   useEffect(() => {
@@ -385,7 +387,7 @@ export function AttemptClient({
       )}
 
       {/* Mobile sticky top bar (< lg) */}
-      <div className="sticky top-0 z-30 -mx-3 mb-4 flex items-center justify-between border-b border-[var(--lms-border)] bg-white px-3 py-2 shadow-xs sm:-mx-4 lg:hidden">
+      <div className="sticky top-[calc(48px+env(safe-area-inset-top,0px))] z-30 -mx-3 mb-4 flex items-center justify-between border-b border-[var(--lms-border)] bg-white/95 px-3 py-2.5 shadow-xs backdrop-blur-md sm:-mx-4 lg:hidden">
         <span className="text-sm font-semibold text-[var(--lms-text)]">
           Câu {currentSlots[0] ?? 1}/{session.totalCount}
         </span>
@@ -404,7 +406,7 @@ export function AttemptClient({
           variant="secondary"
           size="sm"
           onClick={() => setNavSheetOpen(true)}
-          className="h-8 gap-1.5 px-2.5 text-xs font-medium"
+          className="h-9 gap-1.5 px-3 text-xs font-medium"
           aria-label="Mở bảng điều hướng câu hỏi"
         >
           <LayoutGrid className="size-3.5" aria-hidden />
@@ -413,9 +415,30 @@ export function AttemptClient({
       </div>
 
       {/* Main Grid: Main column (Questions) + Sidebar (300px) */}
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div
+        className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]"
+        onTouchStart={(e) => {
+          const t = e.touches[0];
+          if (t) touchStartRef.current = { x: t.clientX, y: t.clientY };
+        }}
+        onTouchEnd={(e) => {
+          const start = touchStartRef.current;
+          touchStartRef.current = null;
+          const t = e.changedTouches[0];
+          if (!start || !t) return;
+          const dx = t.clientX - start.x;
+          const dy = t.clientY - start.y;
+          if (Math.abs(dx) >= 70 && Math.abs(dx) > Math.abs(dy) * 2.2) {
+            if (dx < 0 && session.currentPage < pageCount - 1) {
+              handleNavigatePage(session.currentPage + 1);
+            } else if (dx > 0 && session.currentPage > 0) {
+              handleNavigatePage(session.currentPage - 1);
+            }
+          }
+        }}
+      >
         {/* Left column: Questions & PageNav */}
-        <section className="space-y-6 pb-20 lg:pb-0" aria-label="Nội dung câu hỏi">
+        <section className="space-y-5 pb-28 lg:space-y-6 lg:pb-0" aria-label="Nội dung câu hỏi">
           {questions.map((q) => {
             const checkInfo = checks[q.id];
             const isQChecked = checkInfo?.checked ?? q.checked;
@@ -499,7 +522,7 @@ export function AttemptClient({
 
       {/* Mobile Navigation Sheet */}
       <Sheet open={navSheetOpen} onOpenChange={setNavSheetOpen}>
-        <SheetContent side="bottom" className="lms max-h-[85vh] overflow-y-auto rounded-t-xl p-4">
+        <SheetContent side="bottom" className="lms pb-safe-bar max-h-[85vh] overflow-y-auto rounded-t-2xl p-4">
           <SheetHeader className="mb-2 text-left">
             <SheetTitle className="text-base font-bold text-[var(--lms-text)]">
               {LMS_I18N.navigationTitle}

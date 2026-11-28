@@ -20,7 +20,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-50/70">
-      <header className="border-b bg-slate-900 text-white">
+      <header className="sticky top-0 z-30 border-b bg-slate-900 pt-safe text-white">
         <div className="mx-auto flex h-14 w-full max-w-[1360px] items-center justify-between px-4">
           <Link href="/admin" className="flex items-center gap-2 font-bold">
             <ShieldCheck className="size-5 text-emerald-400" aria-hidden />

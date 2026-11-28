@@ -82,11 +82,13 @@ export function QuestionFormulation({
             <label
               key={opt.key}
               className={cn(
-                'group flex min-h-[48px] cursor-pointer items-center gap-3 rounded p-2.5 sm:px-3 text-sm sm:text-base leading-normal transition-colors select-none',
-                isSelected ? 'bg-white shadow-xs font-normal' : 'hover:bg-white/60',
-                isLocked && 'cursor-default',
-                isKnownCorrect && 'bg-[var(--lms-correct-bg)] border border-[var(--lms-correct-border)] text-[var(--lms-correct)]',
-                isKnownWrong && 'bg-[var(--lms-wrong-bg)] border border-[var(--lms-wrong-border)] text-[var(--lms-wrong)]',
+                'group flex min-h-[52px] cursor-pointer items-start gap-3 rounded-lg border border-transparent p-3 text-[15px] sm:items-center sm:text-base leading-snug transition-all select-none active:scale-[0.99]',
+                isSelected
+                  ? 'border-[var(--lms-primary)] bg-white shadow-xs font-medium'
+                  : 'bg-white/45 hover:bg-white/80',
+                isLocked && 'cursor-default active:scale-100',
+                isKnownCorrect && 'bg-[var(--lms-correct-bg)] border-[var(--lms-correct-border)] text-[var(--lms-correct)]',
+                isKnownWrong && 'bg-[var(--lms-wrong-bg)] border-[var(--lms-wrong-border)] text-[var(--lms-wrong)]',
               )}
             >
               <input
@@ -140,7 +142,7 @@ export function QuestionFormulation({
             size="sm"
             onClick={onCheckAnswer}
             disabled={chosenKey === null || isChecking}
-            className="h-9 px-4 text-sm font-medium"
+            className="h-11 w-full px-5 text-sm font-semibold sm:h-9 sm:w-auto sm:font-medium"
           >
             {isChecking ? 'Đang kiểm tra...' : LMS_I18N.checkAnswer}
           </LmsButton>

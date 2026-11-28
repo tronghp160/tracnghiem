@@ -37,12 +37,22 @@ export const metadata: Metadata = {
     locale: 'vi_VN',
     siteName: 'ÔnNhanh',
   },
+  applicationName: 'ÔnNhanh',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: 'ÔnNhanh',
+  },
+  formatDetection: {
+    telephone: false,
+  },
 };
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#2563eb',
+  viewportFit: 'cover',
+  themeColor: '#1E3A5F',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

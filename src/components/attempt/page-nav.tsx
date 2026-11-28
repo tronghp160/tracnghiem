@@ -28,7 +28,7 @@ export function PageNav({
     <nav
       aria-label="Chuyển trang câu hỏi"
       className={cn(
-        'fixed bottom-0 left-0 right-0 z-20 flex items-center justify-between gap-2 border-t border-[var(--lms-border)] bg-white p-2.5 shadow-md lg:static lg:z-auto lg:border-t-0 lg:bg-transparent lg:p-0 lg:pt-4 lg:shadow-none',
+        'pb-safe-bar fixed bottom-0 left-0 right-0 z-20 flex items-center justify-between gap-2.5 border-t border-[var(--lms-border)] bg-white/95 px-3 pt-2.5 shadow-md backdrop-blur-md lg:static lg:z-auto lg:border-t-0 lg:bg-transparent lg:p-0 lg:pt-4 lg:shadow-none lg:backdrop-blur-none',
         className,
       )}
     >

@@ -206,8 +206,102 @@ export function DeckPartsSection({ deckId, initialPartsOverview }: DeckPartsSect
         </div>
       </div>
 
-      {/* Parts Table */}
-      <div className="relative overflow-x-auto rounded border border-[var(--lms-border)]">
+      {/* Mobile Stacked Cards (< md) */}
+      <div className="relative space-y-2.5 md:hidden">
+        {isPending && (
+          <div className="absolute inset-0 z-10 flex items-center justify-center rounded-lg bg-white/70 backdrop-blur-xs">
+            <Loader2 className="size-6 animate-spin text-[var(--lms-primary)]" />
+          </div>
+        )}
+        {overview.parts.map((part) => {
+          const donePct =
+            part.totalQuestions > 0 ? Math.round((part.answeredCount / part.totalQuestions) * 100) : 0;
+          const correctPct =
+            part.answeredCount > 0 ? Math.round((part.correctCount / part.answeredCount) * 100) : 0;
+          const isStartingThis = startingPart?.partIndex === part.partIndex;
+
+          return (
+            <div
+              key={part.partIndex}
+              className="space-y-2.5 rounded-lg border border-[var(--lms-border)] bg-white p-3.5 shadow-2xs"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <p className="text-sm font-bold text-[var(--lms-primary)]">{part.title}</p>
+                  <p className="text-xs text-[var(--lms-text-muted)]">
+                    {part.answeredCount}/{part.totalQuestions} câu ({donePct}%)
+                    {part.answeredCount > 0 ? ` · Đúng ${correctPct}%` : ''}
+                  </p>
+                </div>
+                {part.status === 'completed' ? (
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-green-200 bg-green-50 px-2.5 py-0.5 text-[11px] font-semibold text-green-700">
+                    <CheckCircle2 className="size-3" /> Đã xong
+                  </span>
+                ) : part.status === 'in_progress' ? (
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700">
+                    <Clock className="size-3" /> Đang học
+                  </span>
+                ) : (
+                  <span className="inline-flex shrink-0 items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
+                    Chưa học
+                  </span>
+                )}
+              </div>
+
+              <Progress value={donePct} aria-label={`Tiến độ ${part.title}`} className="h-2 w-full" />
+
+              <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 pt-0.5">
+                <LmsButton
+                  variant={part.status === 'completed' ? 'secondary' : 'primary'}
+                  size="sm"
+                  onClick={() => handleStartPart(part, 'practice')}
+                  disabled={isStartingThis}
+                  className="h-10 w-full gap-1.5 text-xs font-semibold"
+                >
+                  {isStartingThis && startingPart?.mode === 'practice' ? (
+                    <Loader2 className="size-3.5 animate-spin" />
+                  ) : part.status === 'completed' ? (
+                    <>
+                      <RotateCcw className="size-3.5" />
+                      <span>Làm lại</span>
+                    </>
+                  ) : part.status === 'in_progress' ? (
+                    <>
+                      <Play className="size-3.5 fill-current" />
+                      <span>Tiếp tục học</span>
+                    </>
+                  ) : (
+                    <>
+                      <Play className="size-3.5 fill-current" />
+                      <span>Luyện tập</span>
+                    </>
+                  )}
+                </LmsButton>
+
+                <LmsButton
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => handleStartPart(part, 'exam')}
+                  disabled={isStartingThis}
+                  className="h-10 gap-1 px-3.5 text-xs font-semibold text-indigo-700"
+                >
+                  {isStartingThis && startingPart?.mode === 'exam' ? (
+                    <Loader2 className="size-3.5 animate-spin" />
+                  ) : (
+                    <>
+                      <Timer className="size-3.5 text-indigo-600" />
+                      <span>Thi</span>
+                    </>
+                  )}
+                </LmsButton>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Desktop Parts Table (>= md) */}
+      <div className="relative hidden overflow-x-auto rounded border border-[var(--lms-border)] md:block">
         {isPending && (
           <div className="absolute inset-0 z-10 flex items-center justify-center bg-white/70 backdrop-blur-xs">
             <Loader2 className="size-6 animate-spin text-[var(--lms-primary)]" />
@@ -258,7 +352,7 @@ export function DeckPartsSection({ deckId, initialPartsOverview }: DeckPartsSect
                       <span className="text-xs text-[var(--lms-text-muted)]">
                         {part.answeredCount}/{part.totalQuestions} ({donePct}%)
                       </span>
-                      <Progress value={donePct} className="h-1.5 w-28" />
+                      <Progress value={donePct} aria-label={`Tiến độ ${part.title}`} className="h-1.5 w-28" />
                     </div>
                   </LmsTableCell>
 

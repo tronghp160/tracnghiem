@@ -141,25 +141,25 @@ export function LmsDeckLauncher({
           </div>
         )}
 
-        {/* 4 Nút tạo phiên */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" data-testid="mode-buttons">
+        {/* 4 Nút tạo phiên (2x2 trên điện thoại, 4 cột trên desktop) */}
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4" data-testid="mode-buttons">
           <button
             type="button"
             onClick={() => setSetup({ mode: 'practice', chapterIds: [] })}
-            className="flex h-14 items-center justify-start gap-3 rounded border border-[var(--lms-border)] bg-white px-4 text-sm font-semibold text-[var(--lms-text)] transition-colors hover:border-[var(--lms-primary)] hover:bg-slate-50"
+            className="flex min-h-14 items-center justify-start gap-2.5 rounded-lg border border-[var(--lms-border)] bg-white px-3 py-2 text-left text-xs font-semibold text-[var(--lms-text)] transition-all hover:border-[var(--lms-primary)] hover:bg-slate-50 active:scale-[0.98] sm:px-4 sm:text-sm"
             data-testid="mode-practice"
           >
-            <BookOpen className="size-5 text-[var(--lms-primary)]" />
+            <BookOpen className="size-5 shrink-0 text-[var(--lms-primary)]" />
             <span>{LMS_I18N.btnPractice}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setSetup({ mode: 'exam', chapterIds: [] })}
-            className="flex h-14 items-center justify-start gap-3 rounded border border-[var(--lms-border)] bg-white px-4 text-sm font-semibold text-[var(--lms-text)] transition-colors hover:border-indigo-600 hover:bg-slate-50"
+            className="flex min-h-14 items-center justify-start gap-2.5 rounded-lg border border-[var(--lms-border)] bg-white px-3 py-2 text-left text-xs font-semibold text-[var(--lms-text)] transition-all hover:border-indigo-600 hover:bg-slate-50 active:scale-[0.98] sm:px-4 sm:text-sm"
             data-testid="mode-exam"
           >
-            <Timer className="size-5 text-indigo-600" />
+            <Timer className="size-5 shrink-0 text-indigo-600" />
             <span>{LMS_I18N.btnExam}</span>
           </button>
 
@@ -167,10 +167,10 @@ export function LmsDeckLauncher({
             type="button"
             disabled={overview.wrongCount === 0}
             onClick={() => setSetup({ mode: 'wrong_review', chapterIds: [] })}
-            className="flex h-14 items-center justify-start gap-3 rounded border border-[var(--lms-border)] bg-white px-4 text-sm font-semibold text-[var(--lms-text)] transition-colors hover:border-red-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex min-h-14 items-center justify-start gap-2.5 rounded-lg border border-[var(--lms-border)] bg-white px-3 py-2 text-left text-xs font-semibold text-[var(--lms-text)] transition-all hover:border-red-600 hover:bg-slate-50 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 sm:px-4 sm:text-sm"
             data-testid="mode-wrong"
           >
-            <RotateCcw className="size-5 text-red-600" />
+            <RotateCcw className="size-5 shrink-0 text-red-600" />
             <span>{LMS_I18N.btnWrongReview(overview.wrongCount)}</span>
           </button>
 
@@ -178,10 +178,10 @@ export function LmsDeckLauncher({
             type="button"
             disabled={overview.starredCount === 0}
             onClick={() => setSetup({ mode: 'starred', chapterIds: [] })}
-            className="flex h-14 items-center justify-start gap-3 rounded border border-[var(--lms-border)] bg-white px-4 text-sm font-semibold text-[var(--lms-text)] transition-colors hover:border-amber-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex min-h-14 items-center justify-start gap-2.5 rounded-lg border border-[var(--lms-border)] bg-white px-3 py-2 text-left text-xs font-semibold text-[var(--lms-text)] transition-all hover:border-amber-600 hover:bg-slate-50 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 sm:px-4 sm:text-sm"
             data-testid="mode-starred"
           >
-            <Star className="size-5 text-amber-500 fill-amber-500" />
+            <Star className="size-5 shrink-0 fill-amber-500 text-amber-500" />
             <span>{LMS_I18N.btnStarred(overview.starredCount)}</span>
           </button>
         </div>
@@ -192,7 +192,36 @@ export function LmsDeckLauncher({
 
       {/* 3. Khối Các chương (Appendix A.5) */}
       <Block title="Các chương" className="space-y-4">
-        <div className="overflow-x-auto rounded border border-[var(--lms-border)]">
+        {/* Mobile Chapter Cards (< md) */}
+        <div className="space-y-2.5 md:hidden">
+          {chapters.map((c) => {
+            const correctPct = c.answered > 0 ? Math.round((c.correct / c.answered) * 100) : null;
+            return (
+              <div
+                key={c.id}
+                className="flex items-center justify-between gap-3 rounded-lg border border-[var(--lms-border)] bg-white p-3"
+              >
+                <div className="min-w-0">
+                  <p className="font-semibold text-[var(--lms-text)]">{c.title}</p>
+                  <p className="text-xs text-[var(--lms-text-muted)]">
+                    Đã làm {c.answered}/{c.total} câu
+                    {correctPct !== null ? ` · Đúng ${correctPct}%` : ''}
+                  </p>
+                </div>
+                <LmsButton
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setSetup({ mode: 'practice', chapterIds: [c.id] })}
+                  className="h-9 shrink-0 px-3.5 text-xs font-semibold"
+                >
+                  Luyện tập
+                </LmsButton>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="hidden overflow-x-auto rounded border border-[var(--lms-border)] md:block">
           <LmsTable>
             <LmsTableHead>
               <LmsTableRow>
@@ -251,11 +280,43 @@ export function LmsDeckLauncher({
         </div>
       </Block>
 
-      {/* 3. Tóm tắt các lượt làm bài trước (Appendix A.5) */}
+      {/* 4. Tóm tắt các lượt làm bài trước (Appendix A.5) */}
       <Block title="Tóm tắt các lượt làm bài trước" className="space-y-4">
         {pastAttempts.length > 0 ? (
           <div className="space-y-3">
-            <div className="overflow-x-auto rounded border border-[var(--lms-border)]">
+            {/* Mobile Past Attempt Cards (< md) */}
+            <div className="space-y-2.5 md:hidden">
+              {pastAttempts.map((att) => (
+                <div
+                  key={att.id}
+                  className="flex items-center justify-between gap-3 rounded-lg border border-[var(--lms-border)] bg-white p-3"
+                >
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="flex items-center gap-2 text-sm font-semibold text-[var(--lms-text)]">
+                      <span>Lượt #{att.attemptNumber ?? '—'}</span>
+                      <span>·</span>
+                      <span>{formatModeName(att.mode)}</span>
+                    </div>
+                    <p className="text-xs text-[var(--lms-text-muted)]">
+                      Đã nộp {formatDateTimeVi(att.finishedAt)}
+                    </p>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <p className="text-sm font-bold text-[var(--lms-text)]">
+                      {att.scoreOn10 ? `${formatScore(Number(att.scoreOn10))}/10` : '—'}
+                    </p>
+                    <Link
+                      href={`/decks/${deckId}/attempts/${att.id}/review`}
+                      className="text-xs font-semibold text-[var(--lms-primary)] underline"
+                    >
+                      Xem lại →
+                    </Link>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="hidden overflow-x-auto rounded border border-[var(--lms-border)] md:block">
               <LmsTable>
                 <LmsTableHead>
                   <LmsTableRow>
