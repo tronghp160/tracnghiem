@@ -146,6 +146,12 @@ export async function startSession(userId: string, deckId: string, raw: unknown)
     }
   }
 
+  const [{ totalAttempts }] = await db
+    .select({ totalAttempts: count() })
+    .from(studySessions)
+    .where(and(eq(studySessions.userId, userId), eq(studySessions.deckId, deck.id)));
+  const attemptNumber = Number(totalAttempts) + 1;
+
   const [row] = await db
     .insert(studySessions)
     .values({
@@ -158,6 +164,7 @@ export async function startSession(userId: string, deckId: string, raw: unknown)
       optionOrders,
       timeLimitSec: cfg.mode === 'exam' && cfg.timeLimitMinutes ? cfg.timeLimitMinutes * 60 : null,
       totalCount: ids.length,
+      attemptNumber,
     })
     .returning({ id: studySessions.id });
   return { sessionId: row.id, total: ids.length };

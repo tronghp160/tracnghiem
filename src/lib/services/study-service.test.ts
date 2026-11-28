@@ -353,5 +353,19 @@ describe('stars and deck overview', () => {
       correctCount: 1,
       status: 'in_progress',
     });
+
+    // Even a small 2-question part (Part 3) supports both shuffleQuestions and shuffleOptions
+    const part3 = updated.parts[2];
+    const shuffledPartSession = await startSession(userId, deckId, {
+      mode: 'practice',
+      questionIds: part3.questionIds,
+      title: 'Phần 3: Câu 7 – 8 · Luyện tập',
+      shuffleQuestions: true,
+      shuffleOptions: true,
+    });
+    expect(shuffledPartSession.total).toBe(2);
+    const shuffledView = await getSessionView(userId, shuffledPartSession.sessionId);
+    expect(shuffledView.questions.map((q) => q.id).sort()).toEqual([...part3.questionIds].sort());
+    expect(shuffledView.questions[0].options).toHaveLength(4);
   });
 });
